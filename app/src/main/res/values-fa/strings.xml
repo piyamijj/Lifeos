@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LifeOS</string>
+
+    <!-- Language switcher -->
+    <string name="lang_tr">TR</string>
+    <string name="lang_fa">FA</string>
+    <string name="switch_language">تغییر زبان</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">صفحه اصلی</string>
+    <string name="nav_calculator">ماشین حساب</string>
+    <string name="nav_pedometer">قدم‌شمار</string>
+    <string name="nav_location">موقعیت</string>
+    <string name="nav_heart_rate">نبض</string>
+    <string name="nav_news">اخبار</string>
+    <string name="nav_ai_chat">دستیار هوش مصنوعی</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="nav_vless">پروکسی VLESS</string>
+    <string name="nav_browser">مرورگر</string>
+
+    <!-- Dashboard tiles -->
+    <string name="tile_calculator">ماشین\nحساب</string>
+    <string name="tile_pedometer">قدم\nشمار</string>
+    <string name="tile_location">موقعیت</string>
+    <string name="tile_heart_rate">اندازه‌گیری\nنبض</string>
+    <string name="tile_news">اخبار</string>
+    <string name="tile_ai_chat">دستیار\nهوش مصنوعی</string>
+    <string name="tile_vless">پروکسی\nVLESS</string>
+    <string name="tile_browser">مرورگر</string>
+
+    <!-- Permissions rationale -->
+    <string name="permission_activity_rationale">برای قدم‌شمار به مجوز تشخیص فعالیت نیاز است. این مجوز فقط برای شمارش قدم استفاده می‌شود.</string>
+    <string name="permission_location_rationale">برای نمایش اطلاعات موقعیت به مجوز مکان نیاز است. داده‌ها فقط روی دستگاه شما پردازش می‌شوند.</string>
+    <string name="permission_camera_rationale">برای اندازه‌گیری نبض به مجوز دوربین نیاز است. دوربین فقط برای تحلیل بازتاب نور استفاده می‌شود.</string>
+    <string name="permission_denied">مجوز رد شد. این ویژگی در دسترس نیست.</string>
+    <string name="permission_settings">رفتن به تنظیمات</string>
+    <string name="permission_grant">اجازه دادن</string>
+
+    <!-- Pedometer -->
+    <string name="steps_today">قدم‌های امروز</string>
+    <string name="steps_unit">قدم</string>
+    <string name="steps_goal">هدف: %1$d قدم</string>
+    <string name="steps_history">تاریخچه قدم</string>
+    <string name="steps_service_notification_title">قدم‌شمار فعال</string>
+    <string name="steps_service_notification_desc">%1$d قدم شمارش شد</string>
+    <string name="steps_no_sensor">حسگر قدم‌شمار در این دستگاه پیدا نشد.</string>
+
+    <!-- Location -->
+    <string name="location_title">اطلاعات موقعیت</string>
+    <string name="location_loading">در حال دریافت موقعیت…</string>
+    <string name="location_unavailable">موقعیت در دسترس نیست</string>
+    <string name="location_city">شهر</string>
+    <string name="location_country">کشور</string>
+    <string name="location_coordinates">مختصات</string>
+    <string name="location_address">آدرس</string>
+    <string name="location_offline">آفلاین – آخرین موقعیت شناخته‌شده</string>
+
+    <!-- Heart Rate (PPG) -->
+    <string name="heart_rate_title">اندازه‌گیری نبض</string>
+    <string name="heart_rate_instruction">انگشت خود را روی دوربین و فلاش فشار دهید</string>
+    <string name="heart_rate_measuring">در حال اندازه‌گیری…</string>
+    <string name="heart_rate_result">%1$d BPM</string>
+    <string name="heart_rate_signal_good">سیگنال: خوب</string>
+    <string name="heart_rate_signal_weak">سیگنال: ضعیف</string>
+    <string name="heart_rate_disclaimer">⚠️ این برنامه یک دستگاه پزشکی نیست. نتایج فقط برای اطلاع‌رسانی هستند. برای تصمیمات بهداشتی با پزشک مشvore کنید.</string>
+    <string name="heart_rate_start">شروع اندازه‌گیری</string>
+    <string name="heart_rate_stop">توقف</string>
+    <string name="heart_rate_no_flash">این دستگاه فلاش ندارد، دقت اندازه‌گیری کمتر خواهد بود.</string>
+
+    <!-- News -->
+    <string name="news_title">اخبار</string>
+    <string name="news_loading">در حال بارگذاری اخبار…</string>
+    <string name="news_error">بارگذاری اخبار ناموفق بود</string>
+    <string name="news_retry">تلاش مجدد</string>
+    <string name="news_empty">خبری پیدا نشد</string>
+    <string name="news_offline">نمایش از حافظه پنهان</string>
+
+    <!-- AI Assistant -->
+    <string name="ai_title">دستیار هوش مصنوعی</string>
+    <string name="ai_chat_hint">پیام خود را بنویسید…</string>
+    <string name="ai_send">ارسال</string>
+    <string name="ai_stop">توقف</string>
+    <string name="ai_clear_all">پاک کردن همه</string>
+    <string name="ai_clear_confirm">تمام تاریخچه گفتگو حذف خواهد شد. آیا مطمئنید؟</string>
+    <string name="ai_delete_message">حذف پیام</string>
+    <string name="ai_delete_chat">حذف گفتگو</string>
+    <string name="ai_new_chat">گفتگوی جدید</string>
+    <string name="ai_export_chat">صادر کردن گفتگو</string>
+    <string name="ai_memory_on">حافظه: روشن</string>
+    <string name="ai_memory_off">حافظه: خاموش</string>
+    <string name="ai_mode_chat">گفتگوی با حافظه</string>
+    <string name="ai_mode_teacher">معلم زبان</string>
+    <string name="ai_mode_solver">حل‌کننده سوال</string>
+    <string name="ai_error_no_key">کلید API هوش مصنوعی تنظیم نشده. از تنظیمات اضافه کنید.</string>
+    <string name="ai_error_rate_limit">محدودیت درخواست فراتر رفت. کمی بعد دوباره امتحان کنید.</string>
+    <string name="ai_error_network">خطای شبکه. اتصال خود را بررسی کنید.</string>
+    <string name="ai_error_timeout">زمان پاسخ به پایان رسید.</string>
+    <string name="ai_thinking">در حال فکر کردن…</string>
+    <string name="ai_privacy_title">اطلاعیه حریم خصوصی</string>
+    <string name="ai_privacy_body">پیام‌های گفتگوی شما به آدرس API هوش مصنوعی که پیکربندی کرده‌اید ارسال می‌شود. با هیچ سرور دیگری به اشتراک گذاشته نمی‌شود. کلید API شما به صورت رمزگذاری‌شده روی دستگاه شما ذخیره می‌شود.</string>
+
+    <!-- Language Teacher -->
+    <string name="teacher_title">معلم زبان</string>
+    <string name="teacher_target_lang">زبان هدف</string>
+    <string name="teacher_native_lang">زبان مادری</string>
+    <string name="teacher_lesson_vocab">لغت</string>
+    <string name="teacher_lesson_phrases">عبارات</string>
+    <string name="teacher_lesson_grammar">گرامر</string>
+    <string name="teacher_quiz">آزمون کوتاه</string>
+    <string name="teacher_progress">پیشرفت</string>
+    <string name="teacher_streak">سری %1$d روزه</string>
+    <string name="teacher_tts_play">شنیدن تلفظ</string>
+
+    <!-- Question Solver -->
+    <string name="solver_title">حل‌کننده سوال</string>
+    <string name="solver_type_question">سوال خود را بنویسید…</string>
+    <string name="solver_take_photo">عکس بگیرید</string>
+    <string name="solver_pick_image">انتخاب از گالری</string>
+    <string name="solver_solve">حل کردن</string>
+    <string name="solver_history">سوالات حل‌شده</string>
+    <string name="solver_ocr_scanning">در حال اسکن OCR…</string>
+
+    <!-- VLESS -->
+    <string name="vless_title">پروکسی VLESS</string>
+    <string name="vless_paste_hint">آدرس vless:// را اینجا بچسبانید…</string>
+    <string name="vless_scan_qr">اسکن کد QR</string>
+    <string name="vless_connect">اتصال</string>
+    <string name="vless_disconnect">قطع اتصال</string>
+    <string name="vless_status_connected">متصل ✓</string>
+    <string name="vless_status_disconnected">قطع شده</string>
+    <string name="vless_status_connecting">در حال اتصال…</string>
+    <string name="vless_test">تست اتصال</string>
+    <string name="vless_invalid_url">آدرس VLESS نامعتبر است</string>
+    <string name="vless_disclaimer">این ویژگی فقط برای پیکربندی شبکه شخصی است. از سرور VLESS خودتان استفاده کنید.</string>
+    <string name="vless_tunnel_only_app">فقط ترافیک برنامه را تونل کن</string>
+    <string name="vless_notification_title">پروکسی VLESS فعال</string>
+    <string name="vless_notification_desc">ترافیک برنامه تونل می‌شود</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_ai_section">هوش مصنوعی</string>
+    <string name="settings_ai_base_url">آدرس API (Base URL)</string>
+    <string name="settings_ai_model">نام مدل</string>
+    <string name="settings_ai_key">کلید API</string>
+    <string name="settings_ai_key_hint">sk-…</string>
+    <string name="settings_ai_save">ذخیره</string>
+    <string name="settings_news_section">اخبار</string>
+    <string name="settings_news_rss_tr">آدرس RSS ترکی</string>
+    <string name="settings_news_rss_fa">آدرس RSS فارسی</string>
+    <string name="settings_theme_section">پوسته</string>
+    <string name="settings_theme_dark">پوسته تاریک</string>
+    <string name="settings_theme_light">پوسته روشن</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_language_section">زبان</string>
+    <string name="settings_persian_digits">اعداد فارسی</string>
+    <string name="settings_privacy">اطلاعیه حریم خصوصی</string>
+    <string name="settings_about">درباره</string>
+    <string name="settings_version">نسخه %1$s</string>
+    <string name="settings_open_source">مجوزهای متن‌باز</string>
+
+    <!-- Common -->
+    <string name="ok">باشه</string>
+    <string name="cancel">لغو</string>
+    <string name="confirm">تأیید</string>
+    <string name="delete">حذف</string>
+    <string name="save">ذخیره</string>
+    <string name="loading">در حال بارگذاری…</string>
+    <string name="error_generic">خطایی رخ داد</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="empty_state">محتوایی برای نمایش وجود ندارد</string>
+    <string name="offline_mode">حالت آفلاین</string>
+    <string name="open_link">باز کردن لینک</string>
+    <string name="share">اشتراک‌گذاری</string>
+    <string name="copy">کپی</string>
+    <string name="copied">کپی شد</string>
+    <string name="close">بستن</string>
+    <string name="back">برگشت</string>
+    <string name="yes">بله</string>
+    <string name="no">خیر</string>
+</resources>

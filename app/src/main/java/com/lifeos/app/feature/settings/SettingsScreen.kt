@@ -1,0 +1,220 @@
+package com.lifeos.app.feature.settings
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.lifeos.app.BuildConfig
+import com.lifeos.app.R
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    navController: NavController,
+    viewModel: SettingsViewModel = hiltViewModel()
+) {
+    val state by viewModel.uiState.collectAsState()
+
+    var aiBaseUrl by remember(state.aiBaseUrl) { mutableStateOf(state.aiBaseUrl) }
+    var aiModel by remember(state.aiModel) { mutableStateOf(state.aiModel) }
+    var apiKey by remember { mutableStateOf("") }
+    var apiKeyVisible by remember { mutableStateOf(false) }
+    var newsRssTr by remember(state.newsRssTr) { mutableStateOf(state.newsRssTr) }
+    var newsRssFa by remember(state.newsRssFa) { mutableStateOf(state.newsRssFa) }
+    var showPrivacy by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // ── Language ──────────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_language_section))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = state.locale.language == "tr",
+                        onClick = { viewModel.setLanguage("tr") },
+                        label = { Text("🇹🇷 Türkçe") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = state.locale.language == "fa",
+                        onClick = { viewModel.setLanguage("fa") },
+                        label = { Text("🇮🇷 فارسی") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_persian_digits), Modifier.weight(1f))
+                    Switch(
+                        checked = state.usePersianDigits,
+                        onCheckedChange = { viewModel.setUsePersianDigits(it) }
+                    )
+                }
+            }
+
+            // ── Theme ─────────────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_theme_section))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_theme_dark), Modifier.weight(1f))
+                    Switch(
+                        checked = state.isDarkTheme,
+                        onCheckedChange = { viewModel.setDarkTheme(it) }
+                    )
+                }
+            }
+
+            // ── AI Settings ──────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_ai_section))
+                OutlinedTextField(
+                    value = aiBaseUrl,
+                    onValueChange = { aiBaseUrl = it },
+                    label = { Text(stringResource(R.string.settings_ai_base_url)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = aiModel,
+                    onValueChange = { aiModel = it },
+                    label = { Text(stringResource(R.string.settings_ai_model)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it },
+                    label = { Text(stringResource(R.string.settings_ai_key)) },
+                    placeholder = { Text(stringResource(R.string.settings_ai_key_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = if (apiKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { apiKeyVisible = !apiKeyVisible }) {
+                            Icon(
+                                if (apiKeyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = null
+                            )
+                        }
+                    }
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { viewModel.saveAiSettings(aiBaseUrl, aiModel, apiKey) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.settings_ai_save))
+                }
+            }
+
+            // ── News RSS ─────────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_news_section))
+                OutlinedTextField(
+                    value = newsRssTr,
+                    onValueChange = { newsRssTr = it },
+                    label = { Text(stringResource(R.string.settings_news_rss_tr)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = newsRssFa,
+                    onValueChange = { newsRssFa = it },
+                    label = { Text(stringResource(R.string.settings_news_rss_fa)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { viewModel.saveNewsRss(newsRssTr, newsRssFa) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            }
+
+            // ── Privacy ──────────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_about))
+                OutlinedButton(
+                    onClick = { showPrivacy = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.settings_privacy))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+        }
+    }
+
+    if (showPrivacy) {
+        AlertDialog(
+            onDismissRequest = { showPrivacy = false },
+            title = { Text(stringResource(R.string.ai_privacy_title)) },
+            text = { Text(stringResource(R.string.ai_privacy_body)) },
+            confirmButton = {
+                TextButton(onClick = { showPrivacy = false }) {
+                    Text(stringResource(R.string.ok))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Spacer(Modifier.height(16.dp))
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Spacer(Modifier.height(8.dp))
+    Divider()
+    Spacer(Modifier.height(8.dp))
+}

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LifeOS</string>
+
+    <!-- Language switcher -->
+    <string name="lang_tr">TR</string>
+    <string name="lang_fa">FA</string>
+    <string name="switch_language">Dil Değiştir</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Ana Ekran</string>
+    <string name="nav_calculator">Hesap Makinesi</string>
+    <string name="nav_pedometer">Adım Sayar</string>
+    <string name="nav_location">Konum</string>
+    <string name="nav_heart_rate">Nabız</string>
+    <string name="nav_news">Haberler</string>
+    <string name="nav_ai_chat">AI Asistan</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="nav_vless">VLESS Proxy</string>
+    <string name="nav_browser">Tarayıcı</string>
+
+    <!-- Dashboard tiles -->
+    <string name="tile_calculator">Hesap\nMakinesi</string>
+    <string name="tile_pedometer">Adım\nSayar</string>
+    <string name="tile_location">Konum</string>
+    <string name="tile_heart_rate">Nabız\nÖlçümü</string>
+    <string name="tile_news">Haberler</string>
+    <string name="tile_ai_chat">AI\nAsistan</string>
+    <string name="tile_vless">VLESS\nProxy</string>
+    <string name="tile_browser">Tarayıcı</string>
+
+    <!-- Permissions rationale -->
+    <string name="permission_activity_rationale">Adım sayar özelliği için aktivite tanıma iznine ihtiyaç vardır. Bu izin yalnızca adım saymak için kullanılır, konum verisi toplanmaz.</string>
+    <string name="permission_location_rationale">Konum bilginizi göstermek için konum iznine ihtiyaç vardır. Veriler yalnızca cihazınızda işlenir.</string>
+    <string name="permission_camera_rationale">Nabız ölçümü için kamera iznine ihtiyaç vardır. Kamera yalnızca parmak ucunuzdaki ışık yansımasını analiz etmek için kullanılır, görüntü kaydedilmez.</string>
+    <string name="permission_denied">İzin reddedildi. Bu özellik kullanılamıyor.</string>
+    <string name="permission_settings">Ayarlara Git</string>
+    <string name="permission_grant">İzin Ver</string>
+
+    <!-- Pedometer -->
+    <string name="steps_today">Bugünkü Adımlar</string>
+    <string name="steps_unit">adım</string>
+    <string name="steps_goal">Hedef: %1$d adım</string>
+    <string name="steps_history">Adım Geçmişi</string>
+    <string name="steps_service_notification_title">Adım Sayar Aktif</string>
+    <string name="steps_service_notification_desc">%1$d adım sayıldı</string>
+    <string name="steps_no_sensor">Bu cihazda adım sayar sensörü bulunamadı.</string>
+
+    <!-- Location -->
+    <string name="location_title">Konum Bilgisi</string>
+    <string name="location_loading">Konum alınıyor…</string>
+    <string name="location_unavailable">Konum kullanılamıyor</string>
+    <string name="location_city">Şehir</string>
+    <string name="location_country">Ülke</string>
+    <string name="location_coordinates">Koordinatlar</string>
+    <string name="location_address">Adres</string>
+    <string name="location_offline">Çevrimdışı – son bilinen konum</string>
+
+    <!-- Heart Rate (PPG) -->
+    <string name="heart_rate_title">Nabız Ölçümü</string>
+    <string name="heart_rate_instruction">Parmağınızı kameraya ve flaşa bastırın</string>
+    <string name="heart_rate_measuring">Ölçülüyor…</string>
+    <string name="heart_rate_result">%1$d BPM</string>
+    <string name="heart_rate_signal_good">Sinyal: İyi</string>
+    <string name="heart_rate_signal_weak">Sinyal: Zayıf</string>
+    <string name="heart_rate_disclaimer">⚠️ Bu uygulama tıbbi bir cihaz değildir. Sonuçlar yalnızca bilgilendirme amaçlıdır. Sağlık kararları için bir doktora başvurun.</string>
+    <string name="heart_rate_start">Ölçümü Başlat</string>
+    <string name="heart_rate_stop">Durdur</string>
+    <string name="heart_rate_no_flash">Bu cihazda flaş bulunmuyor, ölçüm hassasiyeti düşük olabilir.</string>
+
+    <!-- News -->
+    <string name="news_title">Haberler</string>
+    <string name="news_loading">Haberler yükleniyor…</string>
+    <string name="news_error">Haberler yüklenemedi</string>
+    <string name="news_retry">Yeniden Dene</string>
+    <string name="news_empty">Haber bulunamadı</string>
+    <string name="news_offline">Önbellek gösteriliyor</string>
+
+    <!-- AI Assistant -->
+    <string name="ai_title">AI Asistan</string>
+    <string name="ai_chat_hint">Mesajınızı yazın…</string>
+    <string name="ai_send">Gönder</string>
+    <string name="ai_stop">Durdur</string>
+    <string name="ai_clear_all">Tümünü Temizle</string>
+    <string name="ai_clear_confirm">Tüm sohbet geçmişi silinecek. Emin misiniz?</string>
+    <string name="ai_delete_message">Mesajı Sil</string>
+    <string name="ai_delete_chat">Sohbeti Sil</string>
+    <string name="ai_new_chat">Yeni Sohbet</string>
+    <string name="ai_export_chat">Sohbeti Dışa Aktar</string>
+    <string name="ai_memory_on">Hafıza: Açık</string>
+    <string name="ai_memory_off">Hafıza: Kapalı</string>
+    <string name="ai_mode_chat">Hafızalı Sohbet</string>
+    <string name="ai_mode_teacher">Dil Öğretmeni</string>
+    <string name="ai_mode_solver">Soru Çözücü</string>
+    <string name="ai_error_no_key">AI API anahtarı ayarlanmamış. Ayarlar\'dan ekleyin.</string>
+    <string name="ai_error_rate_limit">İstek limiti aşıldı. Kısa süre sonra tekrar deneyin.</string>
+    <string name="ai_error_network">Ağ hatası. Bağlantınızı kontrol edin.</string>
+    <string name="ai_error_timeout">Zaman aşımı. Yanıt çok uzun sürdü.</string>
+    <string name="ai_thinking">Düşünüyor…</string>
+    <string name="ai_privacy_title">Gizlilik Bildirimi</string>
+    <string name="ai_privacy_body">Sohbet mesajlarınız, yapılandırdığınız AI API adresine gönderilir. Başka hiçbir sunucuyla paylaşılmaz. API anahtarınız şifreli olarak cihazınızda saklanır ve hiçbir zaman repoya eklenmez.</string>
+
+    <!-- Language Teacher -->
+    <string name="teacher_title">Dil Öğretmeni</string>
+    <string name="teacher_target_lang">Hedef Dil</string>
+    <string name="teacher_native_lang">Ana Dil</string>
+    <string name="teacher_lesson_vocab">Kelime</string>
+    <string name="teacher_lesson_phrases">Kalıplar</string>
+    <string name="teacher_lesson_grammar">Dilbilgisi</string>
+    <string name="teacher_quiz">Kısa Sınav</string>
+    <string name="teacher_progress">İlerleme</string>
+    <string name="teacher_streak">%1$d günlük seri</string>
+    <string name="teacher_tts_play">Telaffuzu Dinle</string>
+
+    <!-- Question Solver -->
+    <string name="solver_title">Soru Çözücü</string>
+    <string name="solver_type_question">Sorunuzu yazın…</string>
+    <string name="solver_take_photo">Fotoğraf Çek</string>
+    <string name="solver_pick_image">Galeriden Seç</string>
+    <string name="solver_solve">Çöz</string>
+    <string name="solver_history">Çözülen Sorular</string>
+    <string name="solver_ocr_scanning">OCR taranıyor…</string>
+
+    <!-- VLESS -->
+    <string name="vless_title">VLESS Proxy</string>
+    <string name="vless_paste_hint">vless:// bağlantısını yapıştırın…</string>
+    <string name="vless_scan_qr">QR Kod Tara</string>
+    <string name="vless_connect">Bağlan</string>
+    <string name="vless_disconnect">Bağlantıyı Kes</string>
+    <string name="vless_status_connected">Bağlı ✓</string>
+    <string name="vless_status_disconnected">Bağlı Değil</string>
+    <string name="vless_status_connecting">Bağlanıyor…</string>
+    <string name="vless_test">Bağlantıyı Test Et</string>
+    <string name="vless_invalid_url">Geçersiz VLESS URL\'si</string>
+    <string name="vless_disclaimer">Bu özellik yalnızca kişisel ağ yapılandırması içindir. Kendi VLESS sunucunuzu kullanın.</string>
+    <string name="vless_tunnel_only_app">Yalnızca Uygulama Trafiğini Tünelle</string>
+    <string name="vless_notification_title">VLESS Proxy Aktif</string>
+    <string name="vless_notification_desc">Uygulama trafiği tünelleniyor</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_ai_section">Yapay Zeka</string>
+    <string name="settings_ai_base_url">API Adresi (Base URL)</string>
+    <string name="settings_ai_model">Model Adı</string>
+    <string name="settings_ai_key">API Anahtarı</string>
+    <string name="settings_ai_key_hint">sk-…</string>
+    <string name="settings_ai_save">Kaydet</string>
+    <string name="settings_news_section">Haberler</string>
+    <string name="settings_news_rss_tr">Türkçe RSS Adresi</string>
+    <string name="settings_news_rss_fa">Farsça RSS Adresi</string>
+    <string name="settings_theme_section">Tema</string>
+    <string name="settings_theme_dark">Koyu Tema</string>
+    <string name="settings_theme_light">Açık Tema</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_language_section">Dil</string>
+    <string name="settings_persian_digits">Farsça Rakamlar</string>
+    <string name="settings_privacy">Gizlilik Bildirimi</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_version">Sürüm %1$s</string>
+    <string name="settings_open_source">Açık Kaynak Lisansları</string>
+
+    <!-- Common -->
+    <string name="ok">Tamam</string>
+    <string name="cancel">İptal</string>
+    <string name="confirm">Onayla</string>
+    <string name="delete">Sil</string>
+    <string name="save">Kaydet</string>
+    <string name="loading">Yükleniyor…</string>
+    <string name="error_generic">Bir hata oluştu</string>
+    <string name="retry">Yeniden Dene</string>
+    <string name="empty_state">Gösterilecek içerik yok</string>
+    <string name="offline_mode">Çevrimdışı mod</string>
+    <string name="open_link">Bağlantıyı Aç</string>
+    <string name="share">Paylaş</string>
+    <string name="copy">Kopyala</string>
+    <string name="copied">Kopyalandı</string>
+    <string name="close">Kapat</string>
+    <string name="back">Geri</string>
+    <string name="yes">Evet</string>
+    <string name="no">Hayır</string>
+</resources>
