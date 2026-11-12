@@ -81,7 +81,8 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] VlessParser (URL ayrıştırma, tüm parametreler)
 - [x] VlessScreen (bağlantı UI)
 - [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
-- [ ] Gerçek Xray/sing-box çekirdeği (libXray AAR gerekli; UI artık sahte bağlandı göstermez)
+- [x] XrayConfigBuilder (VLESS -> Xray JSON) + ProxyCore soyutlaması + test — DOĞRULANMADI
+- [ ] Gerçek çekirdek: libXray AAR (53 MB, binary) + TUN->SOCKS köprüsü (tun2socks) eklenmedi; engel/adımlar docs/PROGRESS.md içinde
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)
 

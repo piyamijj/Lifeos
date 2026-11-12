@@ -8,9 +8,17 @@ Ortam notu: Çalışma ortamında JDK/Node yok; aşağıdaki hiçbir değişikli
 
 - Adım 2 (ProGuard): proguard-rules.pro yeniden düzenlendi. DOĞRULANMADI; release build + cihazda AI sohbet/RSS/Room smoke testi gerekli (ilk olası arıza: Gson DTO alan adları).
 
+- Adım 3 (VLESS): XrayConfigBuilder.kt, ProxyCore.kt (NoopProxyCore), XrayConfigBuilderTest. Gerçek entegrasyon YAPILMADI (aşağıda engel). DOĞRULANMADI.
+
 ## Sıradaki
 - Adım 3: VLESS/libXray; Adım 4: launcher ikonu + CI doğrulaması.
 
 ## Bilinen sorunlar / riskler
 - PPG: kırmızı kanal YUV'dan yaklaşık hesaplanıyor (Y + 1.402*V); cihazda gerçek test gerekli, eşikler (0.2) ayarlanabilir.
 - PPG test sentetik sinüs verisiyle; gerçek parmak verisiyle denenmedi.
+
+## VLESS/libXray engeli (Adım 3)
+- Hazır AAR var: https://github.com/XTLS/libXray/releases (libxray-android.zip -> libXray.aar, ~53 MB). Repoya binary commit etmek önerilmez; CI'da indirilip app/libs'e konmalı.
+- libXray API kararlılığı garanti etmiyor ve JDK olmadan çağrı imzalarını derleyerek doğrulayamadım; tahminle kod yazmadım.
+- Xray'in SOCKS inbound'u TUN fd'sini tek başına işlemez: VpnService TUN'unu SOCKS'a bağlayan bir tun2socks katmanı (veya Xray tun inbound ayarı) gerekir.
+- Yapılacak: AAR'ı ekle -> ProxyCore'un libXray uygulamasını yaz (XrayConfigBuilder çıktısını ver) -> LifeOsVpnService'te CORE_AVAILABLE yerine core.isAvailable kullan -> VlessViewModel'i servise bağla -> cihazda dene.
