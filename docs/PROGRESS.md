@@ -10,7 +10,7 @@ Ortam notu: Çalışma ortamında JDK/Node yok; aşağıdaki hiçbir değişikli
 
 - Adım 3 (VLESS): XrayConfigBuilder.kt, ProxyCore.kt (NoopProxyCore), XrayConfigBuilderTest. Gerçek entegrasyon YAPILMADI (aşağıda engel). DOĞRULANMADI.
 
-- Adım 4: launcher PNG ikonları (48-192 px) üretildi; CI workflow incelendi, web build işi eklendi. GitHub Actions sonuçlarına API erişimim yok (403) — CI sonucu elle kontrol edilmeli: https://github.com/piyamijj/Lifeos/actions
+- Adım 4: launcher PNG ikonları (48-192 px) üretildi; CI workflow incelendi; web build işi önerisi docs/ci-web-job.yml (ci.yml değiştirilemedi: push izni "workflows" yok). GitHub Actions sonuçlarına API erişimim yok (403) — CI sonucu elle kontrol edilmeli: https://github.com/piyamijj/Lifeos/actions
 
 ## Sıradaki
 - Adım 3: VLESS/libXray; Adım 4: launcher ikonu + CI doğrulaması.

@@ -90,7 +90,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] GitHub Actions: lint + test + debug APK
 - [x] İmzalı release APK (tag ile tetiklenir)
 - [x] Vercel web preview (Next.js)
-- [x] CI: web build işi eklendi (npm ci + npm run build) — DOĞRULANMADI
+- [ ] CI: web build işi önerisi docs/ci-web-job.yml içinde (token workflow izni olmadığı için ci.yml değiştirilemedi)
 - [x] Web'de VLESS yapılandırıcı sayfası
 
 ### M10 — Kalite & Dokümantasyon 🔄
