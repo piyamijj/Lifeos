@@ -56,9 +56,10 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] Konum widget (LocationViewModel + FusedLocation)
 - [x] Ters geocoding
 
-### M5 — Kamera PPG Nabız ✅
+### M5 — Kamera PPG Nabız 🔄
 - [x] HeartRateScreen (CameraX + flash)
-- [x] Kırmızı kanal analizi altyapısı
+- [x] Sinyal normalizasyonu/kalite hesabı (ViewModel)
+- [ ] CameraX ImageAnalysis ile kırmızı kanal ortalamasının onFrameData a beslenmesi (kodda bulunamadı)
 - [x] "Tıbbi cihaz değildir" uyarısı
 
 ### M6 — Haber Bandı ✅
@@ -75,10 +76,11 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] Soru çözücü ekranı (SolverScreen)
 - [x] Ayarlardan API key/base URL yapılandırması
 
-### M8 — VLESS Modülü ✅
+### M8 — VLESS Modülü 🔄
 - [x] VlessParser (URL ayrıştırma, tüm parametreler)
 - [x] VlessScreen (bağlantı UI)
-- [x] LifeOsVpnService (VpnService altyapısı)
+- [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
+- [ ] Gerçek Xray/sing-box çekirdeği (libXray AAR gerekli; UI artık sahte bağlandı göstermez)
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)
 

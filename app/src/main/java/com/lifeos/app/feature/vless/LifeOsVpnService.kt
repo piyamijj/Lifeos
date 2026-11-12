@@ -34,6 +34,7 @@ class LifeOsVpnService : VpnService() {
 
     companion object {
         const val ACTION_START = "com.lifeos.app.VLESS_START"
+        const val CORE_AVAILABLE = false
         const val ACTION_STOP = "com.lifeos.app.VLESS_STOP"
 
         fun start(context: android.content.Context) {
@@ -63,6 +64,9 @@ class LifeOsVpnService : VpnService() {
     private fun startVpn() {
         val vlessUrl = prefs.vlessUrl
         val config = VlessParser.parse(vlessUrl) ?: return
+
+        // No proxy core bundled yet: a default-route TUN would blackhole all traffic.
+        if (!CORE_AVAILABLE) { stopSelf(); return }
 
         // Build the TUN interface
         val builder = Builder()

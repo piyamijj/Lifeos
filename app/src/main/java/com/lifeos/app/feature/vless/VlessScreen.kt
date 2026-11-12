@@ -141,11 +141,7 @@ class VlessViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(config = config, status = VlessStatus.CONNECTING)
 
         viewModelScope.launch {
-            delay(1500) // Simulate connection attempt
-            // NOTE: Actual Xray-core/sing-box integration requires native AAR
-            // which cannot be bundled in this environment. The VpnService skeleton
-            // and connection logic are provided; the AAR must be added manually.
-            _uiState.value = _uiState.value.copy(status = VlessStatus.CONNECTED)
+            _uiState.value = _uiState.value.copy(status = VlessStatus.ERROR, testResult = "VLESS çekirdeği (libXray) henüz eklenmedi; bağlantı kurulamadı.")
         }
     }
 
