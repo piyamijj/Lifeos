@@ -65,6 +65,8 @@ class HeartRateViewModel @Inject constructor(
     val uiState: StateFlow<HeartRateUiState> = _uiState
 
     private val redValues = mutableListOf<Float>()
+    private val timestamps = mutableListOf<Long>()
+    private companion object { const val MAX_SAMPLES = 900 } // ~30 s at 30 fps
     private var measureJob: Job? = null
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -82,7 +84,7 @@ class HeartRateViewModel @Inject constructor(
     }
 
     fun startMeasurement() {
-        redValues.clear()
+        synchronized(redValues) { redValues.clear(); timestamps.clear() }
         _uiState.value = _uiState.value.copy(isMeasuring = true, bpm = 0, signal = emptyList())
         onStartCamera?.invoke()
 
@@ -99,44 +101,28 @@ class HeartRateViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(isMeasuring = false, bpm = bpm)
     }
 
-    fun onFrameData(avgRed: Float) {
-        redValues.add(avgRed)
-        if (redValues.size > 200) redValues.removeAt(0)
-
-        val normalized = normalizeSignal(redValues)
-        val quality = calculateSignalQuality(normalized)
-
-        _uiState.value = _uiState.value.copy(
-            signal = normalized.takeLast(100),
-            signalQuality = quality
-        )
-    }
-
-    private fun normalizeSignal(values: List<Float>): List<Float> {
-        if (values.size < 2) return values
-        val mean = values.average().toFloat()
-        val std = sqrt(values.map { (it - mean) * (it - mean) }.average()).toFloat()
-        return if (std == 0f) values else values.map { (it - mean) / std }
-    }
-
-    private fun calculateSignalQuality(signal: List<Float>): Float {
-        if (signal.size < 10) return 0f
-        val variance = signal.map { it * it }.average().toFloat()
-        return (variance / 2f).coerceIn(0f, 1f)
-    }
-
-    private fun calculateBpm(): Int {
-        if (redValues.size < 30) return 0
-        val normalized = normalizeSignal(redValues)
-        var peaks = 0
-        for (i in 1 until normalized.size - 1) {
-            if (normalized[i] > normalized[i - 1] && normalized[i] > normalized[i + 1] && normalized[i] > 0.3f) {
-                peaks++
+    /** Called from the camera analyzer thread for each frame. */
+    fun onFrameData(avgRed: Float, timestampMs: Long = System.currentTimeMillis()) {
+        if (!_uiState.value.isMeasuring) return
+        synchronized(redValues) {
+            redValues.add(avgRed)
+            timestamps.add(timestampMs)
+            if (redValues.size > MAX_SAMPLES) {
+                redValues.removeAt(0)
+                timestamps.removeAt(0)
             }
+            val view = PpgProcessor.zNormalize(
+                PpgProcessor.smooth(PpgProcessor.detrend(redValues.toList(), 45), 3)
+            )
+            _uiState.value = _uiState.value.copy(
+                signal = view.takeLast(100),
+                signalQuality = PpgProcessor.quality(view)
+            )
         }
-        // Assuming ~30fps camera, 30s window
-        val seconds = redValues.size / 30f
-        return if (seconds > 0) ((peaks / seconds) * 60).toInt().coerceIn(40, 200) else 0
+    }
+
+    private fun calculateBpm(): Int = synchronized(redValues) {
+        PpgProcessor.estimateBpm(timestamps.toList(), redValues.toList())
     }
 }
 
@@ -154,6 +140,48 @@ fun HeartRateScreen(
     val cameraPermission = rememberPermissionState(android.Manifest.permission.CAMERA)
 
     LaunchedEffect(Unit) { viewModel.checkFlash() }
+
+    // CameraX: bind ImageAnalysis (+ torch) while measuring; feed average red to the ViewModel.
+    val analysisExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
+    DisposableEffect(cameraPermission.status.isGranted) {
+        var provider: ProcessCameraProvider? = null
+        var camera: Camera? = null
+        if (cameraPermission.status.isGranted) {
+            val future = ProcessCameraProvider.getInstance(context)
+            viewModel.onStartCamera = {
+                future.addListener({
+                    val p = future.get()
+                    provider = p
+                    val analysis = ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                    analysis.setAnalyzer(analysisExecutor) { image ->
+                        try {
+                            viewModel.onFrameData(PpgFrame.averageRed(image))
+                        } finally {
+                            image.close()
+                        }
+                    }
+                    p.unbindAll()
+                    camera = p.bindToLifecycle(
+                        lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, analysis
+                    )
+                    camera?.cameraControl?.enableTorch(true)
+                }, androidx.core.content.ContextCompat.getMainExecutor(context))
+            }
+            viewModel.onStopCamera = {
+                camera?.cameraControl?.enableTorch(false)
+                provider?.unbindAll()
+            }
+        }
+        onDispose {
+            camera?.cameraControl?.enableTorch(false)
+            provider?.unbindAll()
+            viewModel.onStartCamera = null
+            viewModel.onStopCamera = null
+        }
+    }
+    DisposableEffect(Unit) { onDispose { analysisExecutor.shutdown() } }
 
     Scaffold(
         topBar = {

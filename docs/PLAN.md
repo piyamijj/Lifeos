@@ -59,7 +59,8 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 ### M5 — Kamera PPG Nabız 🔄
 - [x] HeartRateScreen (CameraX + flash)
 - [x] Sinyal normalizasyonu/kalite hesabı (ViewModel)
-- [ ] CameraX ImageAnalysis ile kırmızı kanal ortalamasının onFrameData a beslenmesi (kodda bulunamadı)
+- [x] CameraX ImageAnalysis + torch -> ortalama kırmızı kanal -> onFrameData (PpgFrame.kt) — DOĞRULANMADI (derlenmedi/cihazda denenmedi)
+- [x] BPM: PpgProcessor (detrend + pik tespiti + medyan aralık) + PpgProcessorTest — DOĞRULANMADI (test çalıştırılamadı)
 - [x] "Tıbbi cihaz değildir" uyarısı
 
 ### M6 — Haber Bandı ✅
