@@ -95,6 +95,6 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] Birim testleri: CalculatorEngine, VlessParser
 - [x] LICENSE (MIT)
 - [x] README + mimari dokümantasyon
-- [ ] ProGuard keep kuralları tamamlanacak
+- [x] ProGuard kuralları gözden geçirildi (Gson alan adları, Room, Hilt, Tink; aşırı geniş okhttp/camera keep kaldırıldı) — DOĞRULANMADI, release build denenmedi
 - [ ] Launcher icon (gerçek tasarım)
 - [ ] libXray AAR entegrasyonu (opsiyonel, büyük bağımlılık)
