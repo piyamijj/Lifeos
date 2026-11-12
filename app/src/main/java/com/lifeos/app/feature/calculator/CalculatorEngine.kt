@@ -70,29 +70,29 @@ class CalculatorEngine {
         return result
     }
 
-    private fun parseExpr(t: List<String>, p: intArray): Double {
+    private fun parseExpr(t: List<String>, p: IntArray): Double {
         var l = parseTerm(t, p)
         while (p[0] < t.size && (t[p[0]] == "+" || t[p[0]] == "-")) { val op = t[p[0]++]; val r = parseTerm(t, p); l = if (op == "+") l + r else l - r }
         return l
     }
 
-    private fun parseTerm(t: List<String>, p: intArray): Double {
+    private fun parseTerm(t: List<String>, p: IntArray): Double {
         var l = parsePower(t, p)
         while (p[0] < t.size && t[p[0]] in listOf("*", "/", "×", "÷")) { val op = t[p[0]++]; val r = parsePower(t, p); l = if (op == "*" || op == "×") l * r else l / r }
         return l
     }
 
-    private fun parsePower(t: List<String>, p: intArray): Double {
+    private fun parsePower(t: List<String>, p: IntArray): Double {
         val base = parseUnary(t, p)
         return if (p[0] < t.size && t[p[0]] == "^") { p[0]++; base.pow(parseUnary(t, p)) } else base
     }
 
-    private fun parseUnary(t: List<String>, p: intArray): Double {
+    private fun parseUnary(t: List<String>, p: IntArray): Double {
         if (p[0] < t.size && t[p[0]] == "-") { p[0]++; return -parseFactor(t, p) }
         return parseFactor(t, p)
     }
 
-    private fun parseFactor(t: List<String>, p: intArray): Double {
+    private fun parseFactor(t: List<String>, p: IntArray): Double {
         if (p[0] >= t.size) return 0.0
         return when (val tok = t[p[0]]) {
             "(" -> { p[0]++; val r = parseExpr(t, p); if (p[0] < t.size && t[p[0]] == ")") p[0]++; r }

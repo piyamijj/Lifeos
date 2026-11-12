@@ -27,73 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// ─── VLESS URL Parser ────────────────────────────────────────────────────────
-
-data class VlessConfig(
-    val uuid: String,
-    val host: String,
-    val port: Int,
-    val tls: String,
-    val sni: String,
-    val flow: String,
-    val network: String,
-    val path: String,
-    val fp: String,
-    val pbk: String,
-    val sid: String,
-    val raw: String
-)
-
-object VlessParser {
-    /**
-     * Parses vless://UUID@host:port?params#remark
-     * Returns null if the URL is invalid.
-     */
-    fun parse(url: String): VlessConfig? {
-        return try {
-            if (!url.startsWith("vless://")) return null
-            val withoutScheme = url.removePrefix("vless://")
-            val atIdx = withoutScheme.indexOf('@')
-            if (atIdx < 0) return null
-
-            val uuid = withoutScheme.substring(0, atIdx)
-            val rest = withoutScheme.substring(atIdx + 1)
-            val hashIdx = rest.indexOf('#')
-            val mainPart = if (hashIdx >= 0) rest.substring(0, hashIdx) else rest
-            val queryIdx = mainPart.indexOf('?')
-            val hostPort = if (queryIdx >= 0) mainPart.substring(0, queryIdx) else mainPart
-            val queryString = if (queryIdx >= 0) mainPart.substring(queryIdx + 1) else ""
-
-            val colonIdx = hostPort.lastIndexOf(':')
-            val host = if (colonIdx >= 0) hostPort.substring(0, colonIdx) else hostPort
-            val port = if (colonIdx >= 0) hostPort.substring(colonIdx + 1).toIntOrNull() ?: 443 else 443
-
-            val params = queryString.split("&").associate { kv ->
-                val eq = kv.indexOf('=')
-                if (eq >= 0) kv.substring(0, eq) to java.net.URLDecoder.decode(kv.substring(eq + 1), "UTF-8")
-                else kv to ""
-            }
-
-            VlessConfig(
-                uuid = uuid,
-                host = host,
-                port = port,
-                tls = params["security"] ?: "none",
-                sni = params["sni"] ?: host,
-                flow = params["flow"] ?: "",
-                network = params["type"] ?: "tcp",
-                path = params["path"] ?: "/",
-                fp = params["fp"] ?: "",
-                pbk = params["pbk"] ?: "",
-                sid = params["sid"] ?: "",
-                raw = url
-            )
-        } catch (_: Exception) {
-            null
-        }
-    }
-}
-
 // ─── ViewModel ───────────────────────────────────────────────────────────────
 
 enum class VlessStatus { DISCONNECTED, CONNECTING, CONNECTED, ERROR }
@@ -243,9 +176,9 @@ fun VlessScreen(
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             ConfigRow("Host", cfg.host)
                             ConfigRow("Port", cfg.port.toString())
-                            ConfigRow("TLS", cfg.tls)
+                            ConfigRow("TLS", cfg.security.ifEmpty { "none" })
                             ConfigRow("SNI", cfg.sni)
-                            ConfigRow("Network", cfg.network)
+                            ConfigRow("Network", cfg.type)
                             if (cfg.flow.isNotBlank()) ConfigRow("Flow", cfg.flow)
                         }
                     }
