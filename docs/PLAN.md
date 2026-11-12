@@ -90,6 +90,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] GitHub Actions: lint + test + debug APK
 - [x] İmzalı release APK (tag ile tetiklenir)
 - [x] Vercel web preview (Next.js)
+- [x] CI: web build işi eklendi (npm ci + npm run build) — DOĞRULANMADI
 - [x] Web'de VLESS yapılandırıcı sayfası
 
 ### M10 — Kalite & Dokümantasyon 🔄
@@ -97,5 +98,5 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] LICENSE (MIT)
 - [x] README + mimari dokümantasyon
 - [x] ProGuard kuralları gözden geçirildi (Gson alan adları, Room, Hilt, Tink; aşırı geniş okhttp/camera keep kaldırıldı) — DOĞRULANMADI, release build denenmedi
-- [ ] Launcher icon (gerçek tasarım)
+- [x] Launcher icon: mipmap PNG yer tutucuları (67 bayt) gerçek ikonla değiştirildi (altıgen tasarım, vektör adaptive ikonla aynı); round PNG şimdilik kare ile aynı
 - [ ] libXray AAR entegrasyonu (opsiyonel, büyük bağımlılık)
