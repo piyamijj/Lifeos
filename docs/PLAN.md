@@ -83,7 +83,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
 - [x] XrayConfigBuilder (VLESS -> Xray JSON) + ProxyCore soyutlaması + test — DOĞRULANMADI
 - [x] libXray entegrasyonu yazıldı: LibXrayCore (reflection, API v3), Xray native tun inbound + env xray.tun.fd, protect() ile döngü önleme, VpnService gerçek bağlantı + VPN izin akışı, scripts/fetch-libxray.sh — DOĞRULANMADI (derlenmedi, cihazda denenmedi)
-- [ ] ci.yml içine AAR indirme adımı eklenmeli (docs/ci-libxray-step.yml; workflow izni gerekli)
+- [x] ci.yml: AAR indirme adımı + web build işi eklendi
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)
 
@@ -91,7 +91,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] GitHub Actions: lint + test + debug APK
 - [x] İmzalı release APK (tag ile tetiklenir)
 - [x] Vercel web preview (Next.js)
-- [ ] CI: web build işi önerisi docs/ci-web-job.yml içinde (token workflow izni olmadığı için ci.yml değiştirilemedi)
+- [x] CI: web build işi ci.yml içinde
 - [x] Web'de VLESS yapılandırıcı sayfası
 
 ### M10 — Kalite & Dokümantasyon 🔄
