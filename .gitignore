@@ -22,3 +22,6 @@ web/out/
 
 # Logs
 *.log
+
+# libXray AAR (fetched by scripts/fetch-libxray.sh)
+app/libs/*.aar

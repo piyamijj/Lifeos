@@ -20,7 +20,14 @@ import com.lifeos.app.R
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.core.theme.CyberGreen
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
+import android.content.Context
+import android.net.VpnService
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +49,8 @@ data class VlessUiState(
 
 @HiltViewModel
 class VlessViewModel @Inject constructor(
-    private val prefs: SecurePreferences
+    private val prefs: SecurePreferences,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VlessUiState(
@@ -57,43 +65,63 @@ class VlessViewModel @Inject constructor(
             val config = VlessParser.parse(savedUrl)
             _uiState.value = _uiState.value.copy(urlInput = "••• Kaydedilmiş bağlantı mevcut •••", config = config)
         }
+        // Mirror the real VpnService state.
+        viewModelScope.launch {
+            LifeOsVpnService.status.collect { s ->
+                _uiState.value = _uiState.value.copy(status = s)
+            }
+        }
+        viewModelScope.launch {
+            LifeOsVpnService.lastError.collect { e ->
+                if (e != null) _uiState.value = _uiState.value.copy(testResult = e)
+            }
+        }
     }
 
     fun onUrlInput(url: String) {
         _uiState.value = _uiState.value.copy(urlInput = url)
     }
 
-    fun saveAndConnect() {
-        val raw = _uiState.value.urlInput.trim()
+    /** Validates and saves the URL. Returns true if the VPN service may be started. */
+    fun prepareConnect(): Boolean {
+        val typed = _uiState.value.urlInput.trim()
+        val raw = if (typed.startsWith("•••")) prefs.vlessUrl else typed
         val config = VlessParser.parse(raw)
         if (config == null) {
-            _uiState.value = _uiState.value.copy(status = VlessStatus.ERROR)
-            return
+            _uiState.value = _uiState.value.copy(
+                status = VlessStatus.ERROR, testResult = "Geçersiz VLESS bağlantısı"
+            )
+            return false
         }
         prefs.vlessUrl = raw
-        _uiState.value = _uiState.value.copy(config = config, status = VlessStatus.CONNECTING)
-
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(status = VlessStatus.ERROR, testResult = "VLESS çekirdeği (libXray) henüz eklenmedi; bağlantı kurulamadı.")
-        }
+        _uiState.value = _uiState.value.copy(config = config, testResult = "")
+        return true
     }
 
-    fun disconnect() {
-        _uiState.value = _uiState.value.copy(status = VlessStatus.DISCONNECTED)
-    }
+    fun connect() = LifeOsVpnService.start(context)
 
+    fun disconnect() = LifeOsVpnService.stop(context)
+
+    /** Real TCP reachability check of the VLESS server (not a proxy/handshake test). */
     fun testConnection() {
+        val config = _uiState.value.config
+        if (config == null) {
+            _uiState.value = _uiState.value.copy(testResult = "Bağlantı yapılandırılmamış")
+            return
+        }
         _uiState.value = _uiState.value.copy(testResult = "Test ediliyor…")
         viewModelScope.launch {
-            delay(2000)
-            val config = _uiState.value.config
-            if (config != null) {
-                _uiState.value = _uiState.value.copy(
-                    testResult = "✓ ${config.host}:${config.port} erişilebilir (simüle)"
-                )
-            } else {
-                _uiState.value = _uiState.value.copy(testResult = "Bağlantı yapılandırılmamış")
+            val ms = withContext(Dispatchers.IO) {
+                runCatching {
+                    val start = System.nanoTime()
+                    java.net.Socket().use { it.connect(java.net.InetSocketAddress(config.host, config.port), 5000) }
+                    (System.nanoTime() - start) / 1_000_000
+                }.getOrNull()
             }
+            _uiState.value = _uiState.value.copy(
+                testResult = if (ms != null) "✓ ${config.host}:${config.port} TCP erişilebilir (${ms} ms)"
+                else "✗ ${config.host}:${config.port} erişilemiyor"
+            )
         }
     }
 
@@ -112,6 +140,16 @@ fun VlessScreen(
     viewModel: VlessViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == android.app.Activity.RESULT_OK) viewModel.connect()
+    }
+    val onConnectClick = {
+        if (viewModel.prepareConnect()) {
+            val intent = VpnService.prepare(context)
+            if (intent == null) viewModel.connect() else vpnPermission.launch(intent)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -202,7 +240,7 @@ fun VlessScreen(
                     when (state.status) {
                         VlessStatus.DISCONNECTED, VlessStatus.ERROR -> {
                             Button(
-                                onClick = { viewModel.saveAndConnect() },
+                                onClick = { onConnectClick() },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text(stringResource(R.string.vless_connect))

@@ -18,6 +18,11 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // libXray ships 4 ABIs (~50 MB); keep the common ones to limit APK size.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -93,6 +98,10 @@ android {
 }
 
 dependencies {
+    // libXray AAR is optional at compile time (used via reflection); fetch with scripts/fetch-libxray.sh
+    if (file("libs/libXray.aar").exists()) {
+        implementation(files("libs/libXray.aar"))
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

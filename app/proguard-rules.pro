@@ -74,3 +74,8 @@
 # Readable crash traces
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# libXray (gomobile) is called through reflection and from native code
+-keep class libXray.** { *; }
+-keep class go.** { *; }
+-dontwarn libXray.**

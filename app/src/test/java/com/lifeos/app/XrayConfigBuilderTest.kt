@@ -31,3 +31,18 @@ class XrayConfigBuilderTest {
         assertTrue(o.getAsJsonArray("inbounds")[0].asJsonObject["port"].asInt == XrayConfigBuilder.SOCKS_PORT)
     }
 }
+
+class XrayConfigBuilderTunTest {
+    @Test fun tunInboundAndEnvWhenFdGiven() {
+        val c = VlessParser.parse("vless://u-1@h.com:443?security=tls&sni=h.com")!!
+        val o = JsonParser.parseString(XrayConfigBuilder.build(c, tunFd = 42)).asJsonObject
+        assertEquals("42", o.getAsJsonObject("env")["xray.tun.fd"].asString)
+        assertEquals("tun", o.getAsJsonArray("inbounds")[0].asJsonObject["protocol"].asString)
+    }
+
+    @Test fun noTunWithoutFd() {
+        val c = VlessParser.parse("vless://u-1@h.com:443")!!
+        val o = JsonParser.parseString(XrayConfigBuilder.build(c)).asJsonObject
+        assertTrue(!o.has("env"))
+    }
+}

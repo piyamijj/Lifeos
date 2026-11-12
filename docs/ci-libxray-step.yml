@@ -1,0 +1,8 @@
+# Elle uygula: .github/workflows/ci.yml içinde, hem `build` hem `release` işinde
+# "Grant execute permission for gradlew" adımından ÖNCE şu adımı ekle:
+      - name: Fetch libXray AAR
+        run: |
+          chmod +x scripts/fetch-libxray.sh
+          ./scripts/fetch-libxray.sh
+
+# (İsteğe bağlı) Android SDK lisansları ubuntu-latest'te hazır gelir; ek adım gerekmez.

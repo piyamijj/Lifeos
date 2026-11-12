@@ -1,17 +1,23 @@
 package com.lifeos.app.feature.vless
 
-/** Abstraction over the native proxy core (libXray / sing-box). */
+/** Abstraction over the native proxy core (libXray). */
 interface ProxyCore {
-    /** True only when a real core is bundled and usable. */
+    /** True only when the libXray AAR is bundled in this build. */
     val isAvailable: Boolean
-    fun start(xrayJson: String): Result<Unit>
+
+    /**
+     * Starts Xray with [xrayJson]. [protect] must exclude a socket fd from the VPN
+     * (VpnService.protect) so Xray's own outbound connections do not loop into the TUN.
+     */
+    fun start(xrayJson: String, protect: (Int) -> Boolean): Result<Unit>
+
     fun stop()
 }
 
-/** Default until the libXray AAR is added: reports unavailable, never pretends to run. */
+/** Used when the libXray AAR is not bundled: reports unavailable, never pretends to run. */
 object NoopProxyCore : ProxyCore {
     override val isAvailable = false
-    override fun start(xrayJson: String): Result<Unit> =
-        Result.failure(UnsupportedOperationException("libXray core is not bundled"))
+    override fun start(xrayJson: String, protect: (Int) -> Boolean): Result<Unit> =
+        Result.failure(UnsupportedOperationException("libXray AAR is not bundled in this build"))
     override fun stop() = Unit
 }

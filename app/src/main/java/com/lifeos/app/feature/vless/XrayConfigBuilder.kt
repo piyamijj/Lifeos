@@ -12,17 +12,41 @@ import com.google.gson.JsonObject
 object XrayConfigBuilder {
     const val SOCKS_PORT = 10808
 
-    fun build(c: VlessConfig, socksPort: Int = SOCKS_PORT): String {
+    /**
+     * @param tunFd when non-null (Android VpnService TUN fd), adds Xray's native `tun` inbound and
+     * passes the fd via root `env["xray.tun.fd"]` as described in the libXray README (API v3).
+     */
+    fun build(c: VlessConfig, socksPort: Int = SOCKS_PORT, tunFd: Int? = null): String {
         val root = JsonObject()
         root.add("log", JsonObject().apply { addProperty("loglevel", "warning") })
+        if (tunFd != null) {
+            root.add("env", JsonObject().apply { addProperty("xray.tun.fd", tunFd.toString()) })
+        }
+        root.add("dns", JsonObject().apply {
+            add("servers", JsonArray().apply { add("1.1.1.1"); add("8.8.8.8") })
+        })
 
+        val sniffing = JsonObject().apply {
+            addProperty("enabled", true)
+            add("destOverride", JsonArray().apply { add("http"); add("tls") })
+        }
         root.add("inbounds", JsonArray().apply {
+            if (tunFd != null) add(JsonObject().apply {
+                addProperty("tag", "tun-in")
+                addProperty("protocol", "tun")
+                add("settings", JsonObject().apply {
+                    addProperty("name", "xray0")
+                    addProperty("mtu", 1500)
+                })
+                add("sniffing", sniffing)
+            })
             add(JsonObject().apply {
                 addProperty("tag", "socks-in")
                 addProperty("listen", "127.0.0.1")
                 addProperty("port", socksPort)
                 addProperty("protocol", "socks")
                 add("settings", JsonObject().apply { addProperty("udp", true) })
+                add("sniffing", sniffing)
             })
         })
 

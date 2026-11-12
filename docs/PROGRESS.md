@@ -24,3 +24,13 @@ Ortam notu: Çalışma ortamında JDK/Node yok; aşağıdaki hiçbir değişikli
 - libXray API kararlılığı garanti etmiyor ve JDK olmadan çağrı imzalarını derleyerek doğrulayamadım; tahminle kod yazmadım.
 - Xray'in SOCKS inbound'u TUN fd'sini tek başına işlemez: VpnService TUN'unu SOCKS'a bağlayan bir tun2socks katmanı (veya Xray tun inbound ayarı) gerekir.
 - Yapılacak: AAR'ı ekle -> ProxyCore'un libXray uygulamasını yaz (XrayConfigBuilder çıktısını ver) -> LifeOsVpnService'te CORE_AVAILABLE yerine core.isAvailable kullan -> VlessViewModel'i servise bağla -> cihazda dene.
+
+## Adım 3b — libXray entegrasyonu (DOĞRULANMADI)
+Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bundan alındı), Xray TUN dokümanı.
+- tun2socks GEREKMİYOR: Xray'in native `tun` inbound'u var; Android'de fd, config kökündeki `env["xray.tun.fd"]` ile veriliyor (libXray README). Fd'nin string mi sayı mı olacağı belgede net değil; string verildi — çalışmazsa sayıya çevir.
+- Kod: LibXrayCore.kt (reflection: invoke/registerDialerController/setDNS/resetDNS), XrayConfigBuilder(tunFd), LifeOsVpnService (VpnService.Builder + protect + durum StateFlow), VlessScreen/ViewModel (VpnService.prepare izin akışı, gerçek durum, gerçek TCP erişim testi).
+- AAR: scripts/fetch-libxray.sh (v26.11.9, SHA256 sabit) -> app/libs/libXray.aar (gitignore'da). build.gradle AAR varsa ekler; ABI: arm64-v8a, armeabi-v7a, x86_64.
+- Tünel kapsamı: varsayılan "sadece bu uygulama" (addAllowedApplication) — uygulama içi tarayıcı (WebView), AI sohbet ve RSS trafiği tünelden geçer, başka uygulamalara dokunulmaz. Anahtar kapalıysa tüm cihaz trafiği tünele girer. Xray'in kendi soketleri protect() ile VPN dışında tutulur.
+- Riskler: reflection ile Go'dan Java proxy (DialerController) geçirme ilk kez cihazda denenmeli; stopXray payload'sız gönderiliyor; sniffing/DNS ayarları basit; IPv6 rota ekleme başarısız olursa yok sayılıyor; Xray tun inbound'u Android'de fd'yi kapatabilir (dup kullanıldı).
+- Ayrıca düzeltildi: ana dalda çift tanımlı CalculatorEngine/VlessConfig/VlessParser ve `intArray` yazım hatası derlemeyi kırıyordu (gerçek derleme hatası).
+- Bekleyen: ci.yml'e AAR indirme adımı (docs/ci-libxray-step.yml) ve web job (docs/ci-web-job.yml) — workflow izinli token gerekir.
