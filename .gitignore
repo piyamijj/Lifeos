@@ -1,0 +1,24 @@
+# Android
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+*_keystore_b64.txt
+
+# Secrets
+app/google-services.json
+
+# Node
+node_modules/
+web/.next/
+web/out/
+
+# Logs
+*.log
