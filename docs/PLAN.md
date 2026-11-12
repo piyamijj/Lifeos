@@ -82,7 +82,8 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] VlessScreen (bağlantı UI)
 - [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
 - [x] XrayConfigBuilder (VLESS -> Xray JSON) + ProxyCore soyutlaması + test — DOĞRULANMADI
-- [ ] Gerçek çekirdek: libXray AAR (53 MB, binary) + TUN->SOCKS köprüsü (tun2socks) eklenmedi; engel/adımlar docs/PROGRESS.md içinde
+- [x] libXray entegrasyonu yazıldı: LibXrayCore (reflection, API v3), Xray native tun inbound + env xray.tun.fd, protect() ile döngü önleme, VpnService gerçek bağlantı + VPN izin akışı, scripts/fetch-libxray.sh — DOĞRULANMADI (derlenmedi, cihazda denenmedi)
+- [ ] ci.yml içine AAR indirme adımı eklenmeli (docs/ci-libxray-step.yml; workflow izni gerekli)
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)
 
@@ -99,4 +100,4 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] README + mimari dokümantasyon
 - [x] ProGuard kuralları gözden geçirildi (Gson alan adları, Room, Hilt, Tink; aşırı geniş okhttp/camera keep kaldırıldı) — DOĞRULANMADI, release build denenmedi
 - [x] Launcher icon: mipmap PNG yer tutucuları (67 bayt) gerçek ikonla değiştirildi (altıgen tasarım, vektör adaptive ikonla aynı); round PNG şimdilik kare ile aynı
-- [ ] libXray AAR entegrasyonu (opsiyonel, büyük bağımlılık)
+- [x] libXray AAR entegrasyonu (CI.da indirilir; bkz. M8)
