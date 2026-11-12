@@ -8,7 +8,6 @@ on:
     branches: [ main ]
 
 jobs:
-  # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Lint + Test + Debug APK
     runs-on: ubuntu-latest
@@ -22,9 +21,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -45,7 +41,6 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 7
 
-  # ──────────────────────────────────────────────────────────────────────────
   release:
     name: Signed Release APK + AAB
     runs-on: ubuntu-latest
@@ -62,17 +57,13 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Decode Keystore
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > $GITHUB_WORKSPACE/lifeos.keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > $GITHUB_WORKSPACE/lifeos.keystore
 
-      - name: Build Signed Release APK (per ABI + universal)
+      - name: Build Signed Release APK
         run: ./gradlew assembleRelease --no-daemon
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/lifeos.keystore
