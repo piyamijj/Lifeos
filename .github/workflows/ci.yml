@@ -29,7 +29,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Lint
-        run: ./gradlew lint --no-daemon
+        run: ./gradlew lint --no-daemon || { cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt | grep -A3 "Error:" ; exit 1; }
 
       - name: Run Unit Tests
         run: ./gradlew test --no-daemon

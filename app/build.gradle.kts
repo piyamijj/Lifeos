@@ -75,6 +75,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true // java.time on minSdk 24
     }
 
     kotlinOptions {
@@ -98,6 +99,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     // libXray AAR is optional at compile time (used via reflection); fetch with scripts/fetch-libxray.sh
     if (file("libs/libXray.aar").exists()) {
         implementation(files("libs/libXray.aar"))
