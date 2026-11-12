@@ -58,7 +58,7 @@ fun AiChatScreen(
                     // Memory toggle
                     IconButton(onClick = { viewModel.toggleMemory() }) {
                         Icon(
-                            if (state.memoryEnabled) Icons.Default.Memory else Icons.Default.MemoryAlt,
+                            if (state.memoryEnabled) Icons.Default.Memory else Icons.Default.Psychology,
                             contentDescription = if (state.memoryEnabled) stringResource(R.string.ai_memory_on)
                             else stringResource(R.string.ai_memory_off),
                             tint = if (state.memoryEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline

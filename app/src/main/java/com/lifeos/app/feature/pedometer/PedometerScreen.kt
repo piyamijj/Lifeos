@@ -28,7 +28,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.lifeos.app.R
 import com.lifeos.app.core.theme.CyberGreen
 
-@OptIn(ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalPermissionsApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PedometerScreen(
     navController: NavController,

@@ -86,7 +86,7 @@ class SolverViewModel @Inject constructor(
                     )
                 }
                 is AiResult.Error -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = result.msg)
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)
                 }
             }
         }
