@@ -63,3 +63,10 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Ayarlar'da aç/kapa (varsayılan AÇIK). AiRepository.sendMessage tüm AI modlarına (sohbet, öğretmen, çözücü) seçili dilde (tr/fa) yaşa uygun sistem komutu ekler (string resource: child_safety_prompt).
 - Tarayıcı: basit host tabanlı engelleme (ChildSafety.kt; yetişkin/kumar). TAM BİR FİLTRE DEĞİL: listede olmayan siteler, sayfa içi içerik ve arama sonuçları denetlenmez. Sistem komutu da modeli %100 yönlendirmez; ebeveyn gözetimi yerine geçmez.
 - Gizlilik penceresi güncellendi (verinin yalnızca cihazda kaldığı, AI'ye yalnızca kullanıcının gönderdiği + aynı sohbetin önceki mesajları, konum adresi çözümlemenin sistem Geocoder'ını kullandığı, reklam/izleme bağımlılığı yok).
+
+## Çok dillilik / RTL (DOĞRULANMADI: CI/cihaz)
+- KÖK NEDEN: LifeOsTheme yalnızca LocalAppLocale sağlıyordu; stringResource() sistem diline göre çalışıyordu (varsayılan values/ = Türkçe), RTL de hiç uygulanmıyordu. Farsça seçilince metinlerin Türkçe kalmasının sebebi buydu.
+- Düzeltme: LifeOsTheme artık LocalContext (ContextWrapper, locale'li Resources), LocalConfiguration ve LocalLayoutDirection (fa -> RTL) sağlıyor. Servis/ViewModel metinleri LocaleUtil ile uygulama diline göre çözülüyor.
+- Sabit metinler (VLESS, tarayıcı notu, profil adları, AI istemleri, adım sayar bildirimi) resource'a taşındı; values (tr), values-fa, values-en anahtarları birebir aynı (192).
+- Geri okları/Send ikonu AutoMirrored (RTL'de aynalanır).
+- ÇÖZÜLMEDİ: dış kaynaklı haber başlık/özetleri çevrilmiyor (tr -> Hürriyet, fa -> Radio Farda kaynağı seçiliyor; AI çeviri yok). Haber görsellerindeki gömülü yazılar dış kaynaktan geliyor, değiştirilemez. Uygulamanın kendi drawable'larında gömülü yazı yok (yalnızca ikon). Dil seçici hâlâ tr/fa (values-en yalnızca anahtar eşliği için; İngilizce seçici eklenmedi). SecurePreferences'taki "Varsayılan"/"Eski ayar" profil adları kayıtlı sabit metin (varsayılan UI'da çevriliyor).

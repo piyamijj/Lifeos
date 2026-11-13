@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import com.lifeos.app.core.data.AiProfile
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -36,7 +37,10 @@ fun SettingsScreen(
 
     var aiBaseUrl by remember(state.aiBaseUrl) { mutableStateOf(state.aiBaseUrl) }
     var aiModel by remember(state.aiModel) { mutableStateOf(state.aiModel) }
-    var aiName by remember(state.activeAiId, state.aiProfileName) { mutableStateOf(state.aiProfileName) }
+    val defaultProfileName = stringResource(R.string.ai_default_profile_name)
+    var aiName by remember(state.activeAiId, state.aiProfileName) {
+        mutableStateOf(if (state.activeAiId == AiProfile.DEFAULT_ID) defaultProfileName else state.aiProfileName)
+    }
     var apiKey by remember(state.activeAiId) { mutableStateOf("") }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var newsRssTr by remember(state.newsRssTr) { mutableStateOf(state.newsRssTr) }
@@ -49,7 +53,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -72,13 +76,13 @@ fun SettingsScreen(
                     FilterChip(
                         selected = state.locale.language == "tr",
                         onClick = { viewModel.setLanguage("tr") },
-                        label = { Text("🇹🇷 Türkçe") },
+                        label = { Text(stringResource(R.string.settings_language_turkish)) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = state.locale.language == "fa",
                         onClick = { viewModel.setLanguage("fa") },
-                        label = { Text("🇮🇷 فارسی") },
+                        label = { Text(stringResource(R.string.settings_language_persian)) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -121,7 +125,7 @@ fun SettingsScreen(
                         FilterChip(
                             selected = p.id == state.activeAiId,
                             onClick = { viewModel.selectAiProfile(p.id) },
-                            label = { Text(p.name) }
+                            label = { Text(if (p.id == AiProfile.DEFAULT_ID) stringResource(R.string.ai_default_profile_name) else p.name) }
                         )
                     }
                 }

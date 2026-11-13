@@ -31,6 +31,12 @@ class PedometerService : LifecycleService(), SensorEventListener {
     @Inject
     lateinit var stepDao: StepDao
 
+    @Inject
+    lateinit var prefs: com.lifeos.app.core.data.SecurePreferences
+
+    private fun str(resId: Int, vararg args: Any): String =
+        com.lifeos.app.core.theme.LocaleUtil.string(this, prefs.appLocale, resId, *args)
+
     private lateinit var sensorManager: SensorManager
     private var stepSensor: Sensor? = null
     private var baselineSteps: Int = -1
@@ -109,7 +115,7 @@ class PedometerService : LifecycleService(), SensorEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                getString(R.string.steps_service_notification_title),
+                str(R.string.steps_service_notification_title),
                 NotificationManager.IMPORTANCE_LOW
             ).apply { setShowBadge(false) }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -118,8 +124,8 @@ class PedometerService : LifecycleService(), SensorEventListener {
 
     private fun buildNotification(steps: Int): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.steps_service_notification_title))
-            .setContentText(getString(R.string.steps_service_notification_desc, steps))
+            .setContentTitle(str(R.string.steps_service_notification_title))
+            .setContentText(str(R.string.steps_service_notification_desc, steps))
             .setSmallIcon(android.R.drawable.ic_menu_directions)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

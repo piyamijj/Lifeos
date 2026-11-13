@@ -3,6 +3,7 @@ package com.lifeos.app.feature.vless
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -67,14 +68,14 @@ class VlessViewModel @Inject constructor(
         val savedUrl = prefs.vlessUrl
         if (savedUrl.isNotBlank()) {
             val config = VlessParser.parse(savedUrl)
-            _uiState.value = _uiState.value.copy(urlInput = if (prefs.isUsingDefaultVless) "••• Varsayılan (gömülü) bağlantı •••" else "••• Kaydedilmiş bağlantı mevcut •••", config = config)
+            _uiState.value = _uiState.value.copy(urlInput = str(if (prefs.isUsingDefaultVless) R.string.vless_default_placeholder else R.string.vless_saved_placeholder), config = config)
         }
         val diagPrefs = context.getSharedPreferences(LifeOsVpnService.DIAG_PREFS, Context.MODE_PRIVATE)
         if (diagPrefs.getString(LifeOsVpnService.DIAG_KEY, null) == "xray_start") {
             diagPrefs.edit().putString(LifeOsVpnService.DIAG_KEY, "crashed").commit()
             _uiState.value = _uiState.value.copy(
                 status = VlessStatus.ERROR,
-                testResult = "Önceki denemede uygulama Xray başlatılırken kapandı (olası native çökme). Sunucu bilgilerini ve cihazı kontrol edin."
+                testResult = str(R.string.vless_prev_crash)
             )
         }
         // Mirror the real VpnService state.
@@ -104,7 +105,7 @@ class VlessViewModel @Inject constructor(
         val config = VlessParser.parse(raw)
         if (config == null) {
             _uiState.value = _uiState.value.copy(
-                status = VlessStatus.ERROR, testResult = "Geçersiz VLESS bağlantısı"
+                status = VlessStatus.ERROR, testResult = str(R.string.vless_invalid_url)
             )
             return false
         }
@@ -118,12 +119,15 @@ class VlessViewModel @Inject constructor(
         prefs.vlessUserUrl = ""
         val d = prefs.vlessDefaultUrl
         _uiState.value = _uiState.value.copy(
-            urlInput = if (d.isNotBlank()) "••• Varsayılan (gömülü) bağlantı •••" else "",
+            urlInput = if (d.isNotBlank()) str(R.string.vless_default_placeholder) else "",
             config = VlessParser.parse(d),
             usingDefault = d.isNotBlank(),
             testResult = ""
         )
     }
+
+    private fun str(resId: Int, vararg args: Any): String =
+        com.lifeos.app.core.theme.LocaleUtil.string(context, prefs.appLocale, resId, *args)
 
     fun connect() = LifeOsVpnService.start(context)
 
@@ -133,10 +137,10 @@ class VlessViewModel @Inject constructor(
     fun testConnection() {
         val config = _uiState.value.config
         if (config == null) {
-            _uiState.value = _uiState.value.copy(testResult = "Bağlantı yapılandırılmamış")
+            _uiState.value = _uiState.value.copy(testResult = str(R.string.vless_err_not_configured))
             return
         }
-        _uiState.value = _uiState.value.copy(testResult = "Test ediliyor…")
+        _uiState.value = _uiState.value.copy(testResult = str(R.string.vless_test_running))
         viewModelScope.launch {
             val ms = withContext(Dispatchers.IO) {
                 runCatching {
@@ -146,8 +150,8 @@ class VlessViewModel @Inject constructor(
                 }.getOrNull()
             }
             _uiState.value = _uiState.value.copy(
-                testResult = if (ms != null) "✓ ${config.host}:${config.port} TCP erişilebilir (${ms} ms)"
-                else "✗ ${config.host}:${config.port} erişilemiyor"
+                testResult = if (ms != null) str(R.string.vless_test_ok, config.host, config.port, ms)
+                else str(R.string.vless_test_fail, config.host, config.port)
             )
         }
     }
@@ -185,7 +189,7 @@ fun VlessScreen(
                 title = { Text(stringResource(R.string.vless_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 }
             )
@@ -233,13 +237,13 @@ fun VlessScreen(
                 TextButton(onClick = { clipboard.getText()?.text?.let { viewModel.onUrlInput(it.trim()) } }) {
                     Icon(Icons.Default.ContentPaste, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Panodan yapıştır")
+                    Text(stringResource(R.string.vless_paste_clipboard))
                 }
                 if (state.hasDefault && !state.usingDefault) {
-                    TextButton(onClick = { viewModel.resetToDefault() }) { Text("Varsayılana dön") }
+                    TextButton(onClick = { viewModel.resetToDefault() }) { Text(stringResource(R.string.vless_reset_default)) }
                 }
                 if (state.usingDefault) {
-                    Text("Varsayılan (gömülü) bağlantı kullanılıyor. Kendi linkinizi yapıştırarak değiştirebilirsiniz.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.vless_using_default_note), style = MaterialTheme.typography.bodySmall)
                 }
             }
 

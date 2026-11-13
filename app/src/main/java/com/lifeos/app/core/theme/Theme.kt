@@ -4,7 +4,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -79,9 +84,24 @@ fun LifeOsTheme(
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
+    // Make stringResource() and layout direction follow the in-app language (tr/fa), not the system locale.
+    val baseContext = LocalContext.current
+    val localizedContext = remember(baseContext, locale) {
+        LocaleUtil.LocalizedContext(baseContext, LocaleUtil.localizedResources(baseContext, locale))
+    }
+    val localizedConfig = remember(baseContext, locale) {
+        Configuration(baseContext.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+        }
+    }
+
     CompositionLocalProvider(
         LocalUsePersianDigits provides usePersianDigits,
         LocalAppLocale provides locale,
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfig,
+        LocalLayoutDirection provides locale.layoutDirection(),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

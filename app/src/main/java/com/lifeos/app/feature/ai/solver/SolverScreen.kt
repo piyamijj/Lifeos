@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -71,7 +72,7 @@ class SolverViewModel @Inject constructor(
             val result = aiRepo.sendMessage(
                 chatId = chatId,
                 userText = prompt,
-                systemPrompt = "Sen adım adım açıklayan bir eğitim asistanısın. Matematiği LaTeX notasyonu kullanmadan düz metin olarak açıkla.",
+                systemPrompt = aiRepo.localizedString(com.lifeos.app.R.string.solver_system_prompt),
                 memoryEnabled = false
             )
             when (result) {
@@ -92,7 +93,7 @@ class SolverViewModel @Inject constructor(
         }
     }
 
-    private fun buildPrompt(q: String) = "Şu soruyu adım adım çöz:\n\n$q"
+    private fun buildPrompt(q: String) = aiRepo.localizedString(com.lifeos.app.R.string.solver_user_prompt, q)
 
     fun setQuestion(q: String) { _uiState.value = _uiState.value.copy(question = q) }
     fun setImageUri(uri: Uri?) { _uiState.value = _uiState.value.copy(imageUri = uri) }
@@ -121,7 +122,7 @@ fun SolverScreen(
                 title = { Text(stringResource(R.string.solver_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 }
             )

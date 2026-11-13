@@ -3,6 +3,7 @@ package com.lifeos.app.feature.vless
 import android.content.Intent
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
+import com.lifeos.app.R
 import com.lifeos.app.core.data.SecurePreferences
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,9 @@ class LifeOsVpnService : VpnService() {
     private var vpnInterface: ParcelFileDescriptor? = null
     private var core: ProxyCore = NoopProxyCore
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun str(resId: Int, vararg args: Any): String =
+        com.lifeos.app.core.theme.LocaleUtil.string(this, prefs.appLocale, resId, *args)
 
     private fun diag(stage: String) {
         getSharedPreferences(DIAG_PREFS, MODE_PRIVATE).edit().putString(DIAG_KEY, stage).commit()
@@ -70,7 +74,7 @@ class LifeOsVpnService : VpnService() {
                 try {
                     startVpn()
                 } catch (t: Throwable) {
-                    fail("Beklenmeyen hata: ${t.javaClass.simpleName}: ${t.message}")
+                    fail(str(R.string.vless_err_unexpected, "${t.javaClass.simpleName}: ${t.message}"))
                 }
             }
         }
@@ -91,10 +95,10 @@ class LifeOsVpnService : VpnService() {
         _status.value = VlessStatus.CONNECTING
 
         val config = VlessParser.parse(prefs.vlessUrl)
-            ?: return fail("Geçersiz VLESS bağlantısı")
+            ?: return fail(str(R.string.vless_invalid_url))
 
         core = LibXrayCore(applicationContext)
-        if (!core.isAvailable) return fail("libXray bu sürüme dahil edilmemiş (app/libs/libXray.aar yok)")
+        if (!core.isAvailable) return fail(str(R.string.vless_err_core_missing))
 
         val builder = Builder()
             .setSession("LifeOS VLESS")
@@ -108,14 +112,14 @@ class LifeOsVpnService : VpnService() {
             runCatching { builder.addAllowedApplication(packageName) }
         }
 
-        val pfd = builder.establish() ?: return fail("VPN izni verilmedi veya arayüz kurulamadı")
+        val pfd = builder.establish() ?: return fail(str(R.string.vless_err_no_permission))
         vpnInterface = pfd
 
         // Xray takes ownership of the fd it receives, so give it a duplicate.
         val xrayFd = try {
             ParcelFileDescriptor.dup(pfd.fileDescriptor).detachFd()
         } catch (e: Exception) {
-            return fail("TUN fd kopyalanamadı: ${e.message}")
+            return fail(str(R.string.vless_err_fd, "${e.message}"))
         }
 
         val json = XrayConfigBuilder.build(config, tunFd = xrayFd)
@@ -124,7 +128,7 @@ class LifeOsVpnService : VpnService() {
         diag(if (result.isSuccess) "ok" else "failed")
         if (result.isFailure) {
             runCatching { ParcelFileDescriptor.adoptFd(xrayFd).close() }
-            return fail("Xray başlatılamadı: ${result.exceptionOrNull()?.cause?.message ?: result.exceptionOrNull()?.message}")
+            return fail(str(R.string.vless_err_start, "${result.exceptionOrNull()?.cause?.message ?: result.exceptionOrNull()?.message}"))
         }
         _status.value = VlessStatus.CONNECTED
     }

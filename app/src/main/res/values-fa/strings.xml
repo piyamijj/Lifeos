@@ -191,4 +191,36 @@
     <string name="browser_blocked_body">حالت ایمنی کودک این سایت را مسدود کرد. از تنظیمات می‌توان آن را خاموش کرد.</string>
     <string name="privacy_device_only_title">داده‌های شما کجاست؟</string>
     <string name="privacy_device_only_body">• تاریخچهٔ گفتگو، تنظیمات، کلیدهای API و پیوند VLESS فقط روی همین دستگاه ذخیره می‌شود (کلیدها رمزگذاری‌شده).\n• فقط پیام‌هایی که خودتان می‌فرستید به هوش مصنوعی می‌رود؛ برای زمینه، پیام‌های قبلی همان گفتگو هم ارسال می‌شود. داده‌های گام، نبض و موقعیت شما به هوش مصنوعی ارسال نمی‌شود.\n• تبدیل موقعیت به آدرس از سرویس سیستمی دستگاه استفاده می‌کند که ممکن است آنلاین کار کند.\n• اخبار از سایت‌های خبری مربوطه و صفحات مرورگر از سایت‌های مربوطه بارگذاری می‌شود. اگر VLESS روشن باشد، ترافیک برنامه از سرور شما عبور می‌کند.\n• برنامه تبلیغات یا ردیابی ندارد.</string>
+    <!-- Moved from hardcoded text -->
+    <string name="browser_vless_note">اگر پروکسی VLESS فعال باشد، ترافیک این مرورگر تونل می‌شود</string>
+    <string name="vless_default_placeholder">••• پیوند پیش‌فرض (داخلی) •••</string>
+    <string name="vless_saved_placeholder">••• پیوند ذخیره‌شده موجود است •••</string>
+    <string name="vless_paste_clipboard">چسباندن از کلیپ‌بورد</string>
+    <string name="vless_reset_default">بازگشت به پیش‌فرض</string>
+    <string name="vless_using_default_note">از پیوند پیش‌فرض (داخلی) استفاده می‌شود. می‌توانید با چسباندن پیوند خودتان آن را عوض کنید.</string>
+    <string name="vless_err_not_configured">اتصال پیکربندی نشده است</string>
+    <string name="vless_test_running">در حال آزمایش…</string>
+    <string name="vless_test_ok">✓ %1$s:%2$d در دسترس است (TCP، %3$d میلی‌ثانیه)</string>
+    <string name="vless_test_fail">✗ %1$s:%2$d در دسترس نیست</string>
+    <string name="vless_prev_crash">در تلاش قبلی برنامه هنگام راه‌اندازی Xray بسته شد (احتمالاً خطای بومی). اطلاعات سرور و دستگاه را بررسی کنید.</string>
+    <string name="vless_err_core_missing">libXray در این نسخه گنجانده نشده است (app/libs/libXray.aar وجود ندارد)</string>
+    <string name="vless_err_no_permission">مجوز VPN داده نشد یا رابط ساخته نشد</string>
+    <string name="vless_err_fd">کپی TUN fd ممکن نشد: %1$s</string>
+    <string name="vless_err_start">Xray راه‌اندازی نشد: %1$s</string>
+    <string name="vless_err_unexpected">خطای غیرمنتظره: %1$s</string>
+    <string name="ai_default_profile_name">پیش‌فرض</string>
+    <string name="ai_profile_custom_name">سفارشی</string>
+    <string name="ai_profile_numbered_name">پروفایل %1$d</string>
+    <string name="ai_profile_legacy_name">تنظیم قدیمی</string>
+    <string name="settings_language_turkish">🇹🇷 Türkçe</string>
+    <string name="settings_language_persian">🇮🇷 فارسی</string>
+    <!-- Prompts sent to the AI model (follow the app language) -->
+    <string name="solver_system_prompt">تو یک دستیار آموزشی هستی که گام‌به‌گام توضیح می‌دهد. ریاضی را بدون نماد LaTeX و به صورت متن ساده توضیح بده. پاسخ را به فارسی بده.</string>
+    <string name="solver_user_prompt">این سؤال را گام‌به‌گام حل کن:\n\n%1$s</string>
+    <string name="teacher_system_prompt">تو معلم زبان %1$s هستی. توضیحات را به زبان %2$s بده.</string>
+    <string name="teacher_prompt_vocab">۱۰ واژهٔ جدید به زبان %1$s همراه با معنی و جمله‌های نمونه به من بده.</string>
+    <string name="teacher_prompt_phrases">عبارت‌های رایج گفتگوی روزمره به زبان %1$s را به من یاد بده.</string>
+    <string name="teacher_prompt_grammar">یک مبحث مهم از دستور زبان %1$s را توضیح بده.</string>
+    <string name="teacher_prompt_quiz">یک آزمون کوتاه ۵ سؤالی به زبان %1$s برای من بساز.</string>
+    <string name="teacher_prompt_hello">سلام، امروز چه چیزی یاد بگیرم؟</string>
 </resources>
