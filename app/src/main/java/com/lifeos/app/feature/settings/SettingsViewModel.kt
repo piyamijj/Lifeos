@@ -2,6 +2,8 @@ package com.lifeos.app.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lifeos.app.core.data.AiProfile
+import com.lifeos.app.core.data.AiProfiles
 import com.lifeos.app.core.data.SecurePreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,10 @@ data class SettingsUiState(
     val usePersianDigits: Boolean = false,
     val aiBaseUrl: String = "",
     val aiModel: String = "",
+    val aiProfileName: String = "",
+    val aiProfiles: List<AiProfile> = emptyList(),
+    val activeAiId: String = AiProfile.DEFAULT_ID,
+    val aiHasKey: Boolean = false,
     // API key is intentionally NOT stored in UI state to avoid accidental exposure
     val newsRssTr: String = "",
     val newsRssFa: String = ""
@@ -36,6 +42,10 @@ class SettingsViewModel @Inject constructor(
         usePersianDigits = prefs.usePersianDigits,
         aiBaseUrl = prefs.aiBaseUrl,
         aiModel = prefs.aiModel,
+        aiProfileName = prefs.activeAiProfile.name,
+        aiProfiles = listOf(prefs.defaultAiProfile) + prefs.aiProfiles,
+        activeAiId = prefs.activeAiProfile.id,
+        aiHasKey = prefs.activeAiProfile.apiKey.isNotBlank(),
         newsRssTr = prefs.newsRssTr,
         newsRssFa = prefs.newsRssFa
     )
@@ -65,15 +75,73 @@ class SettingsViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(usePersianDigits = use)
     }
 
-    fun saveAiSettings(baseUrl: String, model: String, apiKey: String) {
-        if (baseUrl.isNotBlank()) prefs.aiBaseUrl = baseUrl.trim()
-        if (model.isNotBlank()) prefs.aiModel = model.trim()
-        if (apiKey.isNotBlank()) prefs.aiApiKey = apiKey.trim()
+    private fun refreshAi() {
+        val active = prefs.activeAiProfile
         _uiState.value = _uiState.value.copy(
-            aiBaseUrl = prefs.aiBaseUrl,
-            aiModel = prefs.aiModel
+            aiBaseUrl = active.baseUrl,
+            aiModel = active.model,
+            aiProfileName = active.name,
+            aiProfiles = listOf(prefs.defaultAiProfile) + prefs.aiProfiles,
+            activeAiId = active.id,
+            aiHasKey = active.apiKey.isNotBlank()
         )
     }
+
+    /**
+     * Saves the edited fields. Editing a custom profile updates it (blank key keeps the old key);
+     * editing the built-in default creates a new custom profile so the default stays intact.
+     */
+    fun saveAiProfile(name: String, baseUrl: String, model: String, apiKey: String) {
+        val activeId = prefs.activeAiProfile.id
+        val id = if (activeId == AiProfile.DEFAULT_ID) newProfileId() else activeId
+        val base = prefs.activeAiProfile
+        val profile = AiProfile(
+            id = id,
+            name = name.trim().ifBlank { "Özel" },
+            baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
+            model = model.trim().ifBlank { base.model },
+            // For a new profile cloned from the default, blank key keeps the default key.
+            apiKey = apiKey.trim().ifBlank { if (activeId == AiProfile.DEFAULT_ID) base.apiKey else "" }
+        )
+        prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)
+        prefs.activeAiProfileId = id
+        refreshAi()
+    }
+
+    /** Always stores as a new profile and activates it. */
+    fun saveAiProfileAsNew(name: String, baseUrl: String, model: String, apiKey: String) {
+        val base = prefs.activeAiProfile
+        val profile = AiProfile(
+            id = newProfileId(),
+            name = name.trim().ifBlank { "Profil ${prefs.aiProfiles.size + 1}" },
+            baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
+            model = model.trim().ifBlank { base.model },
+            apiKey = apiKey.trim().ifBlank { base.apiKey }
+        )
+        prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)
+        prefs.activeAiProfileId = profile.id
+        refreshAi()
+    }
+
+    fun selectAiProfile(id: String) {
+        prefs.activeAiProfileId = id
+        refreshAi()
+    }
+
+    fun deleteAiProfile(id: String) {
+        if (id == AiProfile.DEFAULT_ID) return
+        prefs.aiProfiles = AiProfiles.remove(prefs.aiProfiles, id)
+        if (prefs.activeAiProfileId == id) prefs.activeAiProfileId = AiProfile.DEFAULT_ID
+        refreshAi()
+    }
+
+    /** "Varsayılana dön": switch back to the built-in default (custom profiles are kept). */
+    fun resetAiToDefault() {
+        prefs.activeAiProfileId = AiProfile.DEFAULT_ID
+        refreshAi()
+    }
+
+    private fun newProfileId() = "p" + java.util.UUID.randomUUID().toString().take(8)
 
     fun saveNewsRss(tr: String, fa: String) {
         if (tr.isNotBlank()) prefs.newsRssTr = tr.trim()
@@ -84,5 +152,4 @@ class SettingsViewModel @Inject constructor(
         )
     }
 
-    fun getAiApiKey(): String = prefs.aiApiKey
 }

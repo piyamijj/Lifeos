@@ -2,6 +2,9 @@ package com.lifeos.app.feature.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import com.lifeos.app.core.data.AiProfile
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -31,7 +34,8 @@ fun SettingsScreen(
 
     var aiBaseUrl by remember(state.aiBaseUrl) { mutableStateOf(state.aiBaseUrl) }
     var aiModel by remember(state.aiModel) { mutableStateOf(state.aiModel) }
-    var apiKey by remember { mutableStateOf("") }
+    var aiName by remember(state.activeAiId, state.aiProfileName) { mutableStateOf(state.aiProfileName) }
+    var apiKey by remember(state.activeAiId) { mutableStateOf("") }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var newsRssTr by remember(state.newsRssTr) { mutableStateOf(state.newsRssTr) }
     var newsRssFa by remember(state.newsRssFa) { mutableStateOf(state.newsRssFa) }
@@ -97,9 +101,27 @@ fun SettingsScreen(
                 }
             }
 
-            // ── AI Settings ──────────────────────────────────────────────────
+            // ── AI Settings (profiles) ───────────────────────────────────────
             item {
                 SectionHeader(stringResource(R.string.settings_ai_section))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(state.aiProfiles, key = { it.id }) { p ->
+                        FilterChip(
+                            selected = p.id == state.activeAiId,
+                            onClick = { viewModel.selectAiProfile(p.id) },
+                            label = { Text(p.name) }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = aiName,
+                    onValueChange = { aiName = it },
+                    label = { Text(stringResource(R.string.settings_ai_profile_name)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = aiBaseUrl,
                     onValueChange = { aiBaseUrl = it },
@@ -121,7 +143,13 @@ fun SettingsScreen(
                     value = apiKey,
                     onValueChange = { apiKey = it },
                     label = { Text(stringResource(R.string.settings_ai_key)) },
-                    placeholder = { Text(stringResource(R.string.settings_ai_key_hint)) },
+                    placeholder = {
+                        Text(
+                            stringResource(
+                                if (state.aiHasKey) R.string.settings_ai_key_saved else R.string.settings_ai_key_hint
+                            )
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     visualTransformation = if (apiKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -137,10 +165,34 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(
-                    onClick = { viewModel.saveAiSettings(aiBaseUrl, aiModel, apiKey) },
+                    onClick = { viewModel.saveAiProfile(aiName, aiBaseUrl, aiModel, apiKey); apiKey = "" },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.settings_ai_save))
+                }
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = { viewModel.saveAiProfileAsNew(aiName, aiBaseUrl, aiModel, apiKey); apiKey = "" },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.settings_ai_save_new))
+                }
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.resetAiToDefault(); apiKey = "" },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.settings_ai_reset_default))
+                    }
+                    if (state.activeAiId != AiProfile.DEFAULT_ID) {
+                        OutlinedButton(
+                            onClick = { viewModel.deleteAiProfile(state.activeAiId) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.settings_ai_delete))
+                        }
+                    }
                 }
             }
 

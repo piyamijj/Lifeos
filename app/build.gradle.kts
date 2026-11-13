@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Local overrides (never committed): local.properties may contain AI_DEFAULT_API_KEY=...
+val localProps = java.util.Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun buildConfigString(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "com.lifeos.app"
     compileSdk = 34
@@ -30,6 +38,15 @@ android {
         // RSS feeds default (override via Settings UI — NOT hardcoded keys)
         buildConfigField("String", "DEFAULT_NEWS_RSS_TR", "\"https://www.hurriyet.com.tr/rss/gundem\"")
         buildConfigField("String", "DEFAULT_NEWS_RSS_FA", "\"https://www.radiofarda.com/api/zrxmgynbei\"")
+
+        // AI defaults. The key is injected at build time from the AI_DEFAULT_API_KEY env var
+        // (GitHub Actions secret) or local.properties; it is never written to the repo. Empty if unset.
+        buildConfigField("String", "AI_DEFAULT_BASE_URL", "\"https://top-tools-ai.com/api/v1\"")
+        buildConfigField("String", "AI_DEFAULT_MODEL", "\"Top-Tools-Ai\"")
+        buildConfigField(
+            "String", "AI_DEFAULT_API_KEY",
+            buildConfigString(System.getenv("AI_DEFAULT_API_KEY") ?: localProps.getProperty("AI_DEFAULT_API_KEY") ?: "")
+        )
     }
 
     signingConfigs {

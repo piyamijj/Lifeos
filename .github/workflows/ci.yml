@@ -36,6 +36,8 @@ jobs:
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
+        env:
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -76,6 +78,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
 
       - name: Build Signed Release AAB
         run: ./gradlew bundleRelease --no-daemon
@@ -84,6 +87,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
 
       - name: Extract Version from Tag
         id: version

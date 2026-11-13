@@ -145,6 +145,11 @@
     <string name="settings_ai_key">کلید API</string>
     <string name="settings_ai_key_hint">sk-…</string>
     <string name="settings_ai_save">ذخیره</string>
+    <string name="settings_ai_profile_name">نام پروفایل</string>
+    <string name="settings_ai_key_saved">کلید ذخیره شده است (برای تغییر تایپ کنید)</string>
+    <string name="settings_ai_save_new">ذخیره به‌عنوان پروفایل جدید</string>
+    <string name="settings_ai_reset_default">بازگشت به پیش‌فرض</string>
+    <string name="settings_ai_delete">حذف پروفایل</string>
     <string name="settings_news_section">اخبار</string>
     <string name="settings_news_rss_tr">آدرس RSS ترکی</string>
     <string name="settings_news_rss_fa">آدرس RSS فارسی</string>

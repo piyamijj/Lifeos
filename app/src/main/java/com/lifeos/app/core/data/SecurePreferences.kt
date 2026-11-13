@@ -1,6 +1,7 @@
 package com.lifeos.app.core.data
 
 import android.content.SharedPreferences
+import com.lifeos.app.BuildConfig
 import java.util.Locale
 
 /**
@@ -11,17 +12,50 @@ class SecurePreferences(private val prefs: SharedPreferences) {
 
     // ─── AI Settings ─────────────────────────────────────────────────────────
 
-    var aiBaseUrl: String
-        get() = prefs.getString(KEY_AI_BASE_URL, "https://top-tools-ai.com/api/v1") ?: "https://top-tools-ai.com/api/v1"
-        set(value) = prefs.edit().putString(KEY_AI_BASE_URL, value).apply()
+    /** Built-in default; the key comes from BuildConfig (CI secret AI_DEFAULT_API_KEY / local.properties), empty if unset. */
+    val defaultAiProfile: AiProfile = AiProfile(
+        id = AiProfile.DEFAULT_ID,
+        name = "Varsayılan",
+        baseUrl = BuildConfig.AI_DEFAULT_BASE_URL,
+        model = BuildConfig.AI_DEFAULT_MODEL,
+        apiKey = BuildConfig.AI_DEFAULT_API_KEY
+    )
 
-    var aiModel: String
-        get() = prefs.getString(KEY_AI_MODEL, "Top-Tools-Ai-Basic") ?: "Top-Tools-Ai-Basic"
-        set(value) = prefs.edit().putString(KEY_AI_MODEL, value).apply()
+    /** User-saved profiles (encrypted). Migrates the legacy single-key setting once. */
+    var aiProfiles: List<AiProfile>
+        get() {
+            val json = prefs.getString(KEY_AI_PROFILES, null)
+            if (json == null) {
+                val legacyKey = prefs.getString(KEY_AI_API_KEY, "").orEmpty()
+                if (legacyKey.isNotBlank()) {
+                    val migrated = listOf(
+                        AiProfile(
+                            id = "legacy",
+                            name = "Eski ayar",
+                            baseUrl = prefs.getString(KEY_AI_BASE_URL, null) ?: defaultAiProfile.baseUrl,
+                            model = prefs.getString(KEY_AI_MODEL, null) ?: defaultAiProfile.model,
+                            apiKey = legacyKey
+                        )
+                    )
+                    prefs.edit().putString(KEY_AI_PROFILES, AiProfiles.toJson(migrated))
+                        .putString(KEY_AI_ACTIVE, "legacy").apply()
+                    return migrated
+                }
+            }
+            return AiProfiles.fromJson(json)
+        }
+        set(value) = prefs.edit().putString(KEY_AI_PROFILES, AiProfiles.toJson(value)).apply()
 
-    var aiApiKey: String
-        get() = prefs.getString(KEY_AI_API_KEY, "") ?: ""
-        set(value) = prefs.edit().putString(KEY_AI_API_KEY, value).apply()
+    var activeAiProfileId: String
+        get() = prefs.getString(KEY_AI_ACTIVE, AiProfile.DEFAULT_ID) ?: AiProfile.DEFAULT_ID
+        set(value) = prefs.edit().putString(KEY_AI_ACTIVE, value).apply()
+
+    val activeAiProfile: AiProfile
+        get() = AiProfiles.resolve(activeAiProfileId, aiProfiles, defaultAiProfile)
+
+    val aiBaseUrl: String get() = activeAiProfile.baseUrl
+    val aiModel: String get() = activeAiProfile.model
+    val aiApiKey: String get() = activeAiProfile.apiKey
 
     // ─── VLESS ───────────────────────────────────────────────────────────────
 
@@ -69,6 +103,8 @@ class SecurePreferences(private val prefs: SharedPreferences) {
         private const val KEY_AI_BASE_URL = "ai_base_url"
         private const val KEY_AI_MODEL = "ai_model"
         private const val KEY_AI_API_KEY = "ai_api_key"
+        private const val KEY_AI_PROFILES = "ai_profiles_json"
+        private const val KEY_AI_ACTIVE = "ai_active_profile"
         private const val KEY_VLESS_URL = "vless_url"
         private const val KEY_VLESS_TUNNEL_ONLY = "vless_tunnel_only"
         private const val KEY_LANGUAGE = "app_language"

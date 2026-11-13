@@ -145,6 +145,11 @@
     <string name="settings_ai_key">API Anahtarı</string>
     <string name="settings_ai_key_hint">sk-…</string>
     <string name="settings_ai_save">Kaydet</string>
+    <string name="settings_ai_profile_name">Profil adı</string>
+    <string name="settings_ai_key_saved">Kayıtlı anahtar var (değiştirmek için yazın)</string>
+    <string name="settings_ai_save_new">Yeni profil olarak kaydet</string>
+    <string name="settings_ai_reset_default">Varsayılana dön</string>
+    <string name="settings_ai_delete">Profili sil</string>
     <string name="settings_news_section">Haberler</string>
     <string name="settings_news_rss_tr">Türkçe RSS Adresi</string>
     <string name="settings_news_rss_fa">Farsça RSS Adresi</string>
