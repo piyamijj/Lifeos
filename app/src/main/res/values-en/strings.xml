@@ -245,4 +245,11 @@
     <string name="solver_image_read_error">The photo could not be read. Try another image.</string>
     <string name="solver_photo_default_question">Solve the problem in the photo.</string>
     <string name="ai_error_image_unsupported">The selected model does not support images. Choose a vision-capable model in Settings.</string>
+    <!-- AI provider selection -->
+    <string name="settings_ai_provider">Provider type</string>
+    <string name="settings_ai_provider_openai">OpenAI-compatible</string>
+    <string name="settings_ai_provider_gemini">Google Gemini</string>
+    <string name="settings_ai_preset_gemini">Gemini preset</string>
+    <string name="settings_ai_preset_gemini_openai">Gemini (OpenAI-compatible) preset</string>
+    <string name="settings_ai_provider_hint">Each user enters their own API key (get a Gemini key from Google AI Studio). The default key is optional; adding your own profile is recommended.</string>
 </resources>

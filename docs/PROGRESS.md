@@ -76,3 +76,9 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Fotoğraftan çözme: SolverScreen artık kamera (FileProvider) veya galeri görselini 1280px JPEG'e küçültüp OpenAI vision biçiminde (content: [text, image_url(data URL)]) gönderiyor. Öncesinde görsel hiç gönderilmiyordu (sadece gösterilip saklanıyordu).
 - Varsayılan model Top-Tools-Ai-Basic: sunucu eski "Top-Tools-Ai" adını reddediyor (400 model_not_found); geçerli modeller Basic/Pro/Max. Gerçek istekle (CI dışı) test: metin 200 "pong", görsel isteği 200 (boş 1x1 görseli "tamamen boş" diye tanımladı => görsel kabul ediliyor).
 - Doğrulanmadı: gerçek bir matematik fotoğrafında çözüm kalitesi, kamera akışı, grafik çizimi, UI.
+
+## AI sağlayıcı türü: OpenAI uyumlu + Google Gemini (DOĞRULANMADI: CI/cihaz/Gemini gerçek isteği)
+- Profil artık "provider" alanı taşır (openai | gemini); eski kayıtlar (alansız) openai sayılır. Gemini native: POST {base}/models/{model}:generateContent, x-goog-api-key başlığı, systemInstruction + contents (görsel inlineData). Gemini OpenAI-uyumlu: base https://generativelanguage.googleapis.com/v1beta/openai/ (openai türüyle, görsel image_url data URL).
+- Ayarlar'da tür seçimi + iki şablon (Gemini, Gemini OpenAI-uyumlu; model gemini-flash-latest — referans repodaki kullanım, geçerliliği doğrulanmadı).
+- Her öğrenci kendi anahtarını girer; gömülü varsayılan anahtar isteğe bağlı.
+- Birim testli: mapper (GeminiMapper). Gerçek Gemini çağrısı hiç denenmedi (anahtar yok).

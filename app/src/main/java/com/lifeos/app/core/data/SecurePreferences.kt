@@ -56,6 +56,7 @@ class SecurePreferences(private val prefs: SharedPreferences) {
     val aiBaseUrl: String get() = activeAiProfile.baseUrl
     val aiModel: String get() = activeAiProfile.model
     val aiApiKey: String get() = activeAiProfile.apiKey
+    val aiProvider: String get() = activeAiProfile.providerType
 
     // ─── VLESS ───────────────────────────────────────────────────────────────
 

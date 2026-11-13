@@ -2,6 +2,7 @@ package com.lifeos.app.core.di
 
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.feature.ai.data.AiApiService
+import com.lifeos.app.feature.ai.data.GeminiApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,4 +52,9 @@ object NetworkModule {
     @Singleton
     fun provideAiApiService(@Named("ai") retrofit: Retrofit): AiApiService =
         retrofit.create(AiApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGeminiApiService(@Named("ai") retrofit: Retrofit): GeminiApiService =
+        retrofit.create(GeminiApiService::class.java)
 }

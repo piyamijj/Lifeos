@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.lifeos.app.core.data.AiProfile
+import com.lifeos.app.core.data.AiProvider
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -37,6 +38,7 @@ fun SettingsScreen(
 
     var aiBaseUrl by remember(state.aiBaseUrl) { mutableStateOf(state.aiBaseUrl) }
     var aiModel by remember(state.aiModel) { mutableStateOf(state.aiModel) }
+    var aiProvider by remember(state.activeAiId, state.aiProvider) { mutableStateOf(state.aiProvider) }
     val defaultProfileName = stringResource(R.string.ai_default_profile_name)
     var aiName by remember(state.activeAiId, state.aiProfileName) {
         mutableStateOf(if (state.activeAiId == AiProfile.DEFAULT_ID) defaultProfileName else state.aiProfileName)
@@ -138,6 +140,39 @@ fun SettingsScreen(
                     singleLine = true
                 )
                 Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.settings_ai_provider), style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = aiProvider == AiProvider.OPENAI,
+                        onClick = { aiProvider = AiProvider.OPENAI },
+                        label = { Text(stringResource(R.string.settings_ai_provider_openai)) }
+                    )
+                    FilterChip(
+                        selected = aiProvider == AiProvider.GEMINI,
+                        onClick = { aiProvider = AiProvider.GEMINI },
+                        label = { Text(stringResource(R.string.settings_ai_provider_gemini)) }
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AssistChip(
+                        onClick = {
+                            aiProvider = AiProvider.GEMINI
+                            aiBaseUrl = AiProvider.GEMINI_NATIVE_BASE_URL
+                            aiModel = AiProvider.GEMINI_DEFAULT_MODEL
+                        },
+                        label = { Text(stringResource(R.string.settings_ai_preset_gemini)) }
+                    )
+                    AssistChip(
+                        onClick = {
+                            aiProvider = AiProvider.OPENAI
+                            aiBaseUrl = AiProvider.GEMINI_OPENAI_BASE_URL
+                            aiModel = AiProvider.GEMINI_DEFAULT_MODEL
+                        },
+                        label = { Text(stringResource(R.string.settings_ai_preset_gemini_openai)) }
+                    )
+                }
+                Text(stringResource(R.string.settings_ai_provider_hint), style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = aiBaseUrl,
                     onValueChange = { aiBaseUrl = it },
@@ -181,14 +216,14 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(
-                    onClick = { viewModel.saveAiProfile(aiName, aiBaseUrl, aiModel, apiKey); apiKey = "" },
+                    onClick = { viewModel.saveAiProfile(aiName, aiBaseUrl, aiModel, apiKey, aiProvider); apiKey = "" },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.settings_ai_save))
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(
-                    onClick = { viewModel.saveAiProfileAsNew(aiName, aiBaseUrl, aiModel, apiKey); apiKey = "" },
+                    onClick = { viewModel.saveAiProfileAsNew(aiName, aiBaseUrl, aiModel, apiKey, aiProvider); apiKey = "" },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.settings_ai_save_new))
