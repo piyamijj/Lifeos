@@ -25,6 +25,7 @@ import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -141,6 +142,7 @@ fun VlessScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == android.app.Activity.RESULT_OK) viewModel.connect()
     }
@@ -202,6 +204,11 @@ fun VlessScreen(
                     minLines = 2,
                     maxLines = 4
                 )
+                TextButton(onClick = { clipboard.getText()?.text?.let { viewModel.onUrlInput(it.trim()) } }) {
+                    Icon(Icons.Default.ContentPaste, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Panodan yapıştır")
+                }
             }
 
             // Parsed config display
