@@ -75,6 +75,11 @@ class SecurePreferences(private val prefs: SharedPreferences) {
     val isUsingDefaultVless: Boolean
         get() = vlessUserUrl.isBlank() && vlessDefaultUrl.isNotBlank()
 
+    /** Child-safety mode (default ON): age-appropriate AI system prompt + basic browser URL filter. */
+    var childSafetyMode: Boolean
+        get() = prefs.getBoolean(KEY_CHILD_SAFETY, true)
+        set(value) = prefs.edit().putBoolean(KEY_CHILD_SAFETY, value).apply()
+
     var vlessTunnelOnlyApp: Boolean
         get() = prefs.getBoolean(KEY_VLESS_TUNNEL_ONLY, true)
         set(value) = prefs.edit().putBoolean(KEY_VLESS_TUNNEL_ONLY, value).apply()
@@ -118,6 +123,7 @@ class SecurePreferences(private val prefs: SharedPreferences) {
         private const val KEY_AI_PROFILES = "ai_profiles_json"
         private const val KEY_AI_ACTIVE = "ai_active_profile"
         private const val KEY_VLESS_URL = "vless_url"
+        private const val KEY_CHILD_SAFETY = "child_safety_mode"
         private const val KEY_VLESS_TUNNEL_ONLY = "vless_tunnel_only"
         private const val KEY_LANGUAGE = "app_language"
         private const val KEY_PERSIAN_DIGITS = "persian_digits"

@@ -98,7 +98,7 @@
     <string name="ai_error_timeout">Zaman aşımı. Yanıt çok uzun sürdü.</string>
     <string name="ai_thinking">Düşünüyor…</string>
     <string name="ai_privacy_title">Gizlilik Bildirimi</string>
-    <string name="ai_privacy_body">Sohbet mesajlarınız, yapılandırdığınız AI API adresine gönderilir. Başka hiçbir sunucuyla paylaşılmaz. API anahtarınız şifreli olarak cihazınızda saklanır ve hiçbir zaman repoya eklenmez.</string>
+    <string name="ai_privacy_body">Sohbet mesajlarınız, yapılandırdığınız AI API adresine gönderilir. Başka hiçbir sunucuyla paylaşılmaz. Kendi girdiğiniz API anahtarları şifreli olarak cihazınızda saklanır.</string>
 
     <!-- Language Teacher -->
     <string name="teacher_title">Dil Öğretmeni</string>
@@ -183,4 +183,12 @@
     <string name="back">Geri</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
+    <!-- Child safety mode -->
+    <string name="settings_child_safety_title">Çocuk güvenliği modu</string>
+    <string name="settings_child_safety_desc">Açıkken: yapay zeka yaşa uygun, eğitici ve nazik yanıt verir; uygunsuz içeriği reddeder. Tarayıcıda yetişkin ve kumar sitelerini basit bir listeyle engeller (tam bir filtre değildir).</string>
+    <string name="child_safety_prompt">Bu uygulamayı çocuklar ve gençler kullanıyor. Her zaman yaşa uygun, eğitici, nazik ve cesaretlendirici ol. Şiddet, cinsellik, yetişkin içeriği, uyuşturucu, kumar, kendine zarar verme veya tehlikeli yönergeler isteyen taleplere yardım etme; kısaca ve nazikçe reddet, çocuğu güvenli ve eğitici bir konuya yönlendir. Gerekirse bir ebeveyne ya da güvendiği bir yetişkine danışmasını öner. Kişisel bilgi (adres, telefon, okul gibi) paylaşmamasını hatırlat. Yanıtlarını açık, kısa ve sade bir Türkçe ile ver.</string>
+    <string name="browser_blocked_title">Bu sayfa engellendi</string>
+    <string name="browser_blocked_body">Çocuk güvenliği modu bu siteyi engelledi. Ayarlardan kapatılabilir.</string>
+    <string name="privacy_device_only_title">Verileriniz nerede?</string>
+    <string name="privacy_device_only_body">• Sohbet geçmişi, ayarlar, API anahtarları ve VLESS bağlantısı yalnızca bu cihazda saklanır (anahtarlar şifreli).\n• Yapay zekaya yalnızca sizin gönderdiğiniz mesajlar gider; bağlam için aynı sohbetteki önceki mesajlar da gönderilir. Adım, nabız ve konum verileriniz yapay zekaya gönderilmez.\n• Konum adresi çözümleme, cihazınızın sistem hizmetini kullanır; bu hizmet çevrimiçi çalışıyor olabilir.\n• Haberler ilgili haber sitelerinden, tarayıcı sayfaları ilgili sitelerden yüklenir. VLESS açıksa uygulama trafiği sizin sunucunuzdan geçer.\n• Uygulama reklam veya izleme içermez.</string>
 </resources>

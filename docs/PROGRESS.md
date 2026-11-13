@@ -58,3 +58,8 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Ayarlar benzeri akış VLESS ekranında: kullanıcı kendi linkini yapıştırınca varsayılanı geçersiz kılar (şifreli saklanır), "Varsayılana dön" kendi linkini siler.
 - Tünel kapsamı varsayılan "sadece bu uygulama" (AI/haber/uygulama içi tarayıcı); diğer uygulamalar etkilenmez.
 - Secret'lar: AI_DEFAULT_API_KEY ve VLESS_DEFAULT_URL (Settings > Secrets and variables > Actions).
+
+## Çocuk güvenliği modu (DOĞRULANMADI: CI/cihaz)
+- Ayarlar'da aç/kapa (varsayılan AÇIK). AiRepository.sendMessage tüm AI modlarına (sohbet, öğretmen, çözücü) seçili dilde (tr/fa) yaşa uygun sistem komutu ekler (string resource: child_safety_prompt).
+- Tarayıcı: basit host tabanlı engelleme (ChildSafety.kt; yetişkin/kumar). TAM BİR FİLTRE DEĞİL: listede olmayan siteler, sayfa içi içerik ve arama sonuçları denetlenmez. Sistem komutu da modeli %100 yönlendirmez; ebeveyn gözetimi yerine geçmez.
+- Gizlilik penceresi güncellendi (verinin yalnızca cihazda kaldığı, AI'ye yalnızca kullanıcının gönderdiği + aynı sohbetin önceki mesajları, konum adresi çözümlemenin sistem Geocoder'ını kullandığı, reklam/izleme bağımlılığı yok).

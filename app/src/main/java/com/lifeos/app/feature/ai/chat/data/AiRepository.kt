@@ -1,5 +1,9 @@
 package com.lifeos.app.feature.ai.chat.data
 
+import android.content.Context
+import android.content.res.Configuration
+import com.lifeos.app.R
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.feature.ai.data.AiApiService
 import com.lifeos.app.feature.ai.data.AiChatRequest
@@ -22,7 +26,8 @@ class AiRepository @Inject constructor(
     private val aiApiService: AiApiService,
     private val chatDao: ChatDao,
     private val messageDao: MessageDao,
-    private val prefs: SecurePreferences
+    private val prefs: SecurePreferences,
+    @ApplicationContext private val context: Context
 ) {
     fun getChats() = chatDao.getAllChats()
 
@@ -54,7 +59,8 @@ class AiRepository @Inject constructor(
         messageDao.insertMessage(userMsg)
 
         // Build context from RAG if memory enabled
-        val contextMessages = buildContext(chatId, userText, memoryEnabled, systemPrompt)
+        val effectiveSystem = withChildSafety(systemPrompt)
+        val contextMessages = buildContext(chatId, userText, memoryEnabled, effectiveSystem)
 
         val baseUrl = prefs.aiBaseUrl.trimEnd('/') + "/chat/completions"
         val apiKey = prefs.aiApiKey
@@ -94,6 +100,14 @@ class AiRepository @Inject constructor(
         } catch (e: Exception) {
             AiResult.Error(e.message ?: "NETWORK_ERROR")
         }
+    }
+
+    /** Prepends the age-appropriate system prompt (in the selected app language) when child-safety mode is on. */
+    private fun withChildSafety(systemPrompt: String?): String? {
+        if (!prefs.childSafetyMode) return systemPrompt
+        val cfg = Configuration(context.resources.configuration).apply { setLocale(prefs.appLocale) }
+        val safety = context.createConfigurationContext(cfg).getString(R.string.child_safety_prompt)
+        return if (systemPrompt.isNullOrBlank()) safety else safety + "\n\n" + systemPrompt
     }
 
     private suspend fun buildContext(

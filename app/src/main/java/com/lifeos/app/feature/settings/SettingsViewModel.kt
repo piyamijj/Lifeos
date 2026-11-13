@@ -23,6 +23,7 @@ data class SettingsUiState(
     val aiProfiles: List<AiProfile> = emptyList(),
     val activeAiId: String = AiProfile.DEFAULT_ID,
     val aiHasKey: Boolean = false,
+    val childSafety: Boolean = true,
     // API key is intentionally NOT stored in UI state to avoid accidental exposure
     val newsRssTr: String = "",
     val newsRssFa: String = ""
@@ -46,9 +47,15 @@ class SettingsViewModel @Inject constructor(
         aiProfiles = listOf(prefs.defaultAiProfile) + prefs.aiProfiles,
         activeAiId = prefs.activeAiProfile.id,
         aiHasKey = prefs.activeAiProfile.apiKey.isNotBlank(),
+        childSafety = prefs.childSafetyMode,
         newsRssTr = prefs.newsRssTr,
         newsRssFa = prefs.newsRssFa
     )
+
+    fun setChildSafety(on: Boolean) {
+        prefs.childSafetyMode = on
+        _uiState.value = _uiState.value.copy(childSafety = on)
+    }
 
     fun toggleLanguage() {
         val newLang = if (prefs.appLanguage == "tr") "fa" else "tr"
