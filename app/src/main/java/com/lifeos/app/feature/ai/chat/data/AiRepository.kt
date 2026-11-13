@@ -102,6 +102,10 @@ class AiRepository @Inject constructor(
         }
     }
 
+    /** String resource in the selected app language (for prompts built outside Compose). */
+    fun localizedString(resId: Int, vararg args: Any): String =
+        com.lifeos.app.core.theme.LocaleUtil.string(context, prefs.appLocale, resId, *args)
+
     /** Prepends the age-appropriate system prompt (in the selected app language) when child-safety mode is on. */
     private fun withChildSafety(systemPrompt: String?): String? {
         if (!prefs.childSafetyMode) return systemPrompt

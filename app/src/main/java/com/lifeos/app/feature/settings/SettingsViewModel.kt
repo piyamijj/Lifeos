@@ -2,6 +2,7 @@ package com.lifeos.app.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lifeos.app.R
 import com.lifeos.app.core.data.AiProfile
 import com.lifeos.app.core.data.AiProfiles
 import com.lifeos.app.core.data.SecurePreferences
@@ -31,7 +32,8 @@ data class SettingsUiState(
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val prefs: SecurePreferences
+    private val prefs: SecurePreferences,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(loadInitialState())
@@ -104,7 +106,9 @@ class SettingsViewModel @Inject constructor(
         val base = prefs.activeAiProfile
         val profile = AiProfile(
             id = id,
-            name = name.trim().ifBlank { "Özel" },
+            name = name.trim().let { n ->
+                if (n.isBlank() || (activeId == AiProfile.DEFAULT_ID && n == str(R.string.ai_default_profile_name))) str(R.string.ai_profile_custom_name) else n
+            },
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
             // For a new profile cloned from the default, blank key keeps the default key.
@@ -120,7 +124,7 @@ class SettingsViewModel @Inject constructor(
         val base = prefs.activeAiProfile
         val profile = AiProfile(
             id = newProfileId(),
-            name = name.trim().ifBlank { "Profil ${prefs.aiProfiles.size + 1}" },
+            name = name.trim().ifBlank { str(R.string.ai_profile_numbered_name, prefs.aiProfiles.size + 1) },
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
             apiKey = apiKey.trim().ifBlank { base.apiKey }
@@ -147,6 +151,9 @@ class SettingsViewModel @Inject constructor(
         prefs.activeAiProfileId = AiProfile.DEFAULT_ID
         refreshAi()
     }
+
+    private fun str(resId: Int, vararg args: Any): String =
+        com.lifeos.app.core.theme.LocaleUtil.string(context, prefs.appLocale, resId, *args)
 
     private fun newProfileId() = "p" + java.util.UUID.randomUUID().toString().take(8)
 

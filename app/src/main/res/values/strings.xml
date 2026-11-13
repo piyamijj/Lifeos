@@ -191,4 +191,36 @@
     <string name="browser_blocked_body">Çocuk güvenliği modu bu siteyi engelledi. Ayarlardan kapatılabilir.</string>
     <string name="privacy_device_only_title">Verileriniz nerede?</string>
     <string name="privacy_device_only_body">• Sohbet geçmişi, ayarlar, API anahtarları ve VLESS bağlantısı yalnızca bu cihazda saklanır (anahtarlar şifreli).\n• Yapay zekaya yalnızca sizin gönderdiğiniz mesajlar gider; bağlam için aynı sohbetteki önceki mesajlar da gönderilir. Adım, nabız ve konum verileriniz yapay zekaya gönderilmez.\n• Konum adresi çözümleme, cihazınızın sistem hizmetini kullanır; bu hizmet çevrimiçi çalışıyor olabilir.\n• Haberler ilgili haber sitelerinden, tarayıcı sayfaları ilgili sitelerden yüklenir. VLESS açıksa uygulama trafiği sizin sunucunuzdan geçer.\n• Uygulama reklam veya izleme içermez.</string>
+    <!-- Moved from hardcoded text -->
+    <string name="browser_vless_note">VLESS proxy aktifse bu tarayıcı trafiği tünellenir</string>
+    <string name="vless_default_placeholder">••• Varsayılan (gömülü) bağlantı •••</string>
+    <string name="vless_saved_placeholder">••• Kaydedilmiş bağlantı mevcut •••</string>
+    <string name="vless_paste_clipboard">Panodan yapıştır</string>
+    <string name="vless_reset_default">Varsayılana dön</string>
+    <string name="vless_using_default_note">Varsayılan (gömülü) bağlantı kullanılıyor. Kendi linkinizi yapıştırarak değiştirebilirsiniz.</string>
+    <string name="vless_err_not_configured">Bağlantı yapılandırılmamış</string>
+    <string name="vless_test_running">Test ediliyor…</string>
+    <string name="vless_test_ok">✓ %1$s:%2$d TCP erişilebilir (%3$d ms)</string>
+    <string name="vless_test_fail">✗ %1$s:%2$d erişilemiyor</string>
+    <string name="vless_prev_crash">Önceki denemede uygulama Xray başlatılırken kapandı (olası native çökme). Sunucu bilgilerini ve cihazı kontrol edin.</string>
+    <string name="vless_err_core_missing">libXray bu sürüme dahil edilmemiş (app/libs/libXray.aar yok)</string>
+    <string name="vless_err_no_permission">VPN izni verilmedi veya arayüz kurulamadı</string>
+    <string name="vless_err_fd">TUN fd kopyalanamadı: %1$s</string>
+    <string name="vless_err_start">Xray başlatılamadı: %1$s</string>
+    <string name="vless_err_unexpected">Beklenmeyen hata: %1$s</string>
+    <string name="ai_default_profile_name">Varsayılan</string>
+    <string name="ai_profile_custom_name">Özel</string>
+    <string name="ai_profile_numbered_name">Profil %1$d</string>
+    <string name="ai_profile_legacy_name">Eski ayar</string>
+    <string name="settings_language_turkish">🇹🇷 Türkçe</string>
+    <string name="settings_language_persian">🇮🇷 فارسی</string>
+    <!-- Prompts sent to the AI model (follow the app language) -->
+    <string name="solver_system_prompt">Sen adım adım açıklayan bir eğitim asistanısın. Matematiği LaTeX notasyonu kullanmadan düz metin olarak açıkla. Yanıtını Türkçe ver.</string>
+    <string name="solver_user_prompt">Şu soruyu adım adım çöz:\n\n%1$s</string>
+    <string name="teacher_system_prompt">Sen %1$s dil öğretmenisin. Açıklamaları %2$s dilinde yap.</string>
+    <string name="teacher_prompt_vocab">Bana %1$s dilinde 10 yeni kelime, anlamları ve örnek cümleler ver.</string>
+    <string name="teacher_prompt_phrases">Günlük konuşmada kullanılan %1$s kalıpları öğret.</string>
+    <string name="teacher_prompt_grammar">%1$s gramerinde önemli bir konu anlat.</string>
+    <string name="teacher_prompt_quiz">Bana %1$s dilinde 5 soruluk kısa bir sınav yap.</string>
+    <string name="teacher_prompt_hello">Merhaba, bugün ne öğreneceğim?</string>
 </resources>

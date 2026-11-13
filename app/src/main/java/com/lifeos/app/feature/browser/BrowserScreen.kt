@@ -6,6 +6,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -64,7 +65,7 @@ fun BrowserScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 },
                 actions = {
@@ -99,7 +100,7 @@ fun BrowserScreen(
                     Icon(Icons.Default.VpnKey, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        "VLESS proxy aktifse bu tarayıcı trafiği tünellenir",
+                        stringResource(R.string.browser_vless_note),
                         style = MaterialTheme.typography.labelSmall
                     )
                 }

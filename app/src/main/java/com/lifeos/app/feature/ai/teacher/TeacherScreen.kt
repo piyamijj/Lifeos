@@ -3,6 +3,7 @@ package com.lifeos.app.feature.ai.teacher
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -68,7 +69,9 @@ class TeacherViewModel @Inject constructor(
             val result = aiRepo.sendMessage(
                 chatId = chatId,
                 userText = prompt,
-                systemPrompt = "Sen ${_uiState.value.targetLang} dil öğretmenisin. ${_uiState.value.nativeLang} dilinde açıklama yap.",
+                systemPrompt = aiRepo.localizedString(
+                    com.lifeos.app.R.string.teacher_system_prompt, langName(_uiState.value.targetLang), langName(_uiState.value.nativeLang)
+                ),
                 memoryEnabled = false
             )
             when (result) {
@@ -83,12 +86,23 @@ class TeacherViewModel @Inject constructor(
         }
     }
 
-    private fun buildLessonPrompt(lesson: String) = when (lesson) {
-        "vocab" -> "Bana ${_uiState.value.targetLang} dilinde 10 yeni kelime, anlamları ve örnek cümleler ver."
-        "phrases" -> "Günlük konuşmada kullanılan ${_uiState.value.targetLang} kalıpları öğret."
-        "grammar" -> "${_uiState.value.targetLang} gramerinde önemli bir konu anlat."
-        "quiz" -> "Bana ${_uiState.value.targetLang} dilinde 5 soruluk kısa bir sınav yap."
-        else -> "Merhaba, bugün ne öğreneceğim?"
+    private fun langName(code: String): String = when (code) {
+        "tr" -> "Türkçe"
+        "fa" -> "فارسی"
+        "en" -> "English"
+        else -> code
+    }
+
+    private fun buildLessonPrompt(lesson: String): String {
+        val target = langName(_uiState.value.targetLang)
+        val id = when (lesson) {
+            "vocab" -> com.lifeos.app.R.string.teacher_prompt_vocab
+            "phrases" -> com.lifeos.app.R.string.teacher_prompt_phrases
+            "grammar" -> com.lifeos.app.R.string.teacher_prompt_grammar
+            "quiz" -> com.lifeos.app.R.string.teacher_prompt_quiz
+            else -> return aiRepo.localizedString(com.lifeos.app.R.string.teacher_prompt_hello)
+        }
+        return aiRepo.localizedString(id, target)
     }
 
     private suspend fun recordProgress() {
@@ -130,7 +144,7 @@ fun TeacherScreen(
                 title = { Text(stringResource(R.string.teacher_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 }
             )
