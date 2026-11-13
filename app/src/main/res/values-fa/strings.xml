@@ -243,4 +243,11 @@
     <string name="solver_image_read_error">عکس خوانده نشد. تصویر دیگری را امتحان کنید.</string>
     <string name="solver_photo_default_question">مسئلهٔ داخل عکس را حل کن.</string>
     <string name="ai_error_image_unsupported">مدل انتخاب‌شده ارسال تصویر را پشتیبانی نمی‌کند. در تنظیمات مدلی با پشتیبانی تصویر انتخاب کنید.</string>
+    <!-- AI provider selection -->
+    <string name="settings_ai_provider">نوع ارائه‌دهنده</string>
+    <string name="settings_ai_provider_openai">سازگار با OpenAI</string>
+    <string name="settings_ai_provider_gemini">Google Gemini</string>
+    <string name="settings_ai_preset_gemini">الگوی Gemini</string>
+    <string name="settings_ai_preset_gemini_openai">الگوی Gemini (سازگار با OpenAI)</string>
+    <string name="settings_ai_provider_hint">هر کاربر کلید API خودش را وارد می‌کند (کلید Gemini را از Google AI Studio بگیرید). کلید پیش‌فرض اختیاری است؛ بهتر است پروفایل خودتان را اضافه کنید.</string>
 </resources>

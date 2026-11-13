@@ -71,3 +71,32 @@ interface AiApiService {
         @Body request: AiChatRequest
     ): Response<AiChatResponse>
 }
+
+// ─── Google Gemini (native generateContent) ──────────────────────────────────
+
+data class GeminiInlineData(val mimeType: String, val data: String)
+
+data class GeminiPart(val text: String? = null, val inlineData: GeminiInlineData? = null)
+
+data class GeminiContent(val role: String? = null, val parts: List<GeminiPart>)
+
+data class GeminiGenConfig(val maxOutputTokens: Int = 2000)
+
+data class GeminiRequest(
+    val contents: List<GeminiContent>,
+    val systemInstruction: GeminiContent? = null,
+    val generationConfig: GeminiGenConfig = GeminiGenConfig()
+)
+
+data class GeminiCandidate(val content: GeminiContent?, val finishReason: String?)
+
+data class GeminiResponse(val candidates: List<GeminiCandidate>?, val error: AiError?)
+
+interface GeminiApiService {
+    @POST
+    suspend fun generate(
+        @Url url: String,
+        @Header("x-goog-api-key") apiKey: String,
+        @Body request: GeminiRequest
+    ): Response<GeminiResponse>
+}

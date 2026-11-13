@@ -6,6 +6,9 @@ import com.lifeos.app.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.feature.ai.data.AiApiService
+import com.lifeos.app.feature.ai.data.GeminiApiService
+import com.lifeos.app.feature.ai.data.GeminiMapper
+import com.lifeos.app.core.data.AiProvider
 import com.lifeos.app.feature.ai.data.AiChatRequest
 import com.lifeos.app.feature.ai.data.AiContentPart
 import com.lifeos.app.feature.ai.data.AiMessage
@@ -25,6 +28,7 @@ sealed class AiResult {
 @Singleton
 class AiRepository @Inject constructor(
     private val aiApiService: AiApiService,
+    private val geminiApiService: GeminiApiService,
     private val chatDao: ChatDao,
     private val messageDao: MessageDao,
     private val prefs: SecurePreferences,
@@ -72,24 +76,23 @@ class AiRepository @Inject constructor(
             )
         } else contextMessages
 
-        val baseUrl = prefs.aiBaseUrl.trimEnd('/') + "/chat/completions"
         val apiKey = prefs.aiApiKey
         val model = prefs.aiModel
+        val provider = prefs.aiProvider
 
         if (apiKey.isBlank()) {
             return@withContext AiResult.Error("NO_KEY")
         }
 
         try {
-            val response = aiApiService.chat(
-                url = baseUrl,
-                auth = "Bearer $apiKey",
-                request = AiChatRequest(model = model, messages = outgoing)
-            )
+            val reply = if (provider == AiProvider.GEMINI) {
+                callGemini(outgoing, apiKey, model)
+            } else {
+                callOpenAi(outgoing, apiKey, model)
+            }
 
-            val errMsg = if (response.isSuccessful) "" else errorText(response) // body can be read only once
             when {
-                response.code() == 429 -> {
+                reply.code == 429 -> {
                     // Exponential backoff retry
                     if (retryCount < 3) {
                         delay((1000L * (1 shl retryCount)))
@@ -97,8 +100,8 @@ class AiRepository @Inject constructor(
                     }
                     AiResult.Error("RATE_LIMIT", isRateLimit = true)
                 }
-                response.isSuccessful -> {
-                    val content = response.body()?.choices?.firstOrNull()?.message?.content
+                reply.ok -> {
+                    val content = reply.content
                         ?: return@withContext AiResult.Error("EMPTY_RESPONSE")
                     // Save assistant message
                     messageDao.insertMessage(
@@ -106,14 +109,42 @@ class AiRepository @Inject constructor(
                     )
                     AiResult.Success(content)
                 }
-                imageDataUrl != null && response.code() in listOf(400, 415, 422) &&
-                    Regex("image|vision|multimodal|content", RegexOption.IGNORE_CASE).containsMatchIn(errMsg) ->
+                imageDataUrl != null && reply.code in listOf(400, 415, 422) &&
+                    Regex("image|vision|multimodal|content|inline", RegexOption.IGNORE_CASE).containsMatchIn(reply.error) ->
                     AiResult.Error("IMAGE_UNSUPPORTED")
-                else -> AiResult.Error(errMsg.ifBlank { "HTTP ${response.code()}" })
+                else -> AiResult.Error(reply.error.ifBlank { "HTTP ${reply.code}" })
             }
         } catch (e: Exception) {
             AiResult.Error(e.message ?: "NETWORK_ERROR")
         }
+    }
+
+    private data class Reply(val code: Int, val ok: Boolean, val content: String?, val error: String)
+
+    /** OpenAI-compatible POST {base}/chat/completions (also Gemini's /v1beta/openai/ endpoint). */
+    private suspend fun callOpenAi(messages: List<AiMessage>, apiKey: String, model: String): Reply {
+        val response = aiApiService.chat(
+            url = prefs.aiBaseUrl.trimEnd('/') + "/chat/completions",
+            auth = "Bearer $apiKey",
+            request = AiChatRequest(model = model, messages = messages)
+        )
+        val err = if (response.isSuccessful) "" else errorText(response) // body can be read only once
+        return Reply(response.code(), response.isSuccessful, response.body()?.choices?.firstOrNull()?.message?.content, err)
+    }
+
+    /** Google Gemini native API: POST {base}/models/{model}:generateContent with x-goog-api-key. */
+    private suspend fun callGemini(messages: List<AiMessage>, apiKey: String, model: String): Reply {
+        val request = GeminiMapper.toRequest(messages)
+        val modelId = model.removePrefix("models/")
+        val response = geminiApiService.generate(
+            url = prefs.aiBaseUrl.trimEnd('/') + "/models/" + modelId + ":generateContent",
+            apiKey = apiKey,
+            request = request
+        )
+        val err = if (response.isSuccessful) "" else errorText(response)
+        val text = response.body()?.candidates?.firstOrNull()?.content?.parts
+            ?.mapNotNull { it.text }?.joinToString("")?.takeIf { it.isNotBlank() }
+        return Reply(response.code(), response.isSuccessful, text, err)
     }
 
     /** Server error message from a non-2xx response body ({"error":{"message":...}}), or "". */

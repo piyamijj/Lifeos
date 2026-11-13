@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifeos.app.R
 import com.lifeos.app.core.data.AiProfile
+import com.lifeos.app.core.data.AiProvider
+import com.lifeos.app.core.data.providerType
 import com.lifeos.app.core.data.AiProfiles
 import com.lifeos.app.core.data.SecurePreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,6 +23,7 @@ data class SettingsUiState(
     val aiBaseUrl: String = "",
     val aiModel: String = "",
     val aiProfileName: String = "",
+    val aiProvider: String = AiProvider.OPENAI,
     val aiProfiles: List<AiProfile> = emptyList(),
     val activeAiId: String = AiProfile.DEFAULT_ID,
     val aiHasKey: Boolean = false,
@@ -46,6 +49,7 @@ class SettingsViewModel @Inject constructor(
         aiBaseUrl = prefs.aiBaseUrl,
         aiModel = prefs.aiModel,
         aiProfileName = prefs.activeAiProfile.name,
+        aiProvider = prefs.aiProvider,
         aiProfiles = listOf(prefs.defaultAiProfile) + prefs.aiProfiles,
         activeAiId = prefs.activeAiProfile.id,
         aiHasKey = prefs.activeAiProfile.apiKey.isNotBlank(),
@@ -90,6 +94,7 @@ class SettingsViewModel @Inject constructor(
             aiBaseUrl = active.baseUrl,
             aiModel = active.model,
             aiProfileName = active.name,
+            aiProvider = active.providerType,
             aiProfiles = listOf(prefs.defaultAiProfile) + prefs.aiProfiles,
             activeAiId = active.id,
             aiHasKey = active.apiKey.isNotBlank()
@@ -100,7 +105,7 @@ class SettingsViewModel @Inject constructor(
      * Saves the edited fields. Editing a custom profile updates it (blank key keeps the old key);
      * editing the built-in default creates a new custom profile so the default stays intact.
      */
-    fun saveAiProfile(name: String, baseUrl: String, model: String, apiKey: String) {
+    fun saveAiProfile(name: String, baseUrl: String, model: String, apiKey: String, provider: String) {
         val activeId = prefs.activeAiProfile.id
         val id = if (activeId == AiProfile.DEFAULT_ID) newProfileId() else activeId
         val base = prefs.activeAiProfile
@@ -112,7 +117,8 @@ class SettingsViewModel @Inject constructor(
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
             // For a new profile cloned from the default, blank key keeps the default key.
-            apiKey = apiKey.trim().ifBlank { if (activeId == AiProfile.DEFAULT_ID) base.apiKey else "" }
+            apiKey = apiKey.trim().ifBlank { if (activeId == AiProfile.DEFAULT_ID) base.apiKey else "" },
+            provider = AiProvider.normalize(provider)
         )
         prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)
         prefs.activeAiProfileId = id
@@ -120,14 +126,15 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** Always stores as a new profile and activates it. */
-    fun saveAiProfileAsNew(name: String, baseUrl: String, model: String, apiKey: String) {
+    fun saveAiProfileAsNew(name: String, baseUrl: String, model: String, apiKey: String, provider: String) {
         val base = prefs.activeAiProfile
         val profile = AiProfile(
             id = newProfileId(),
             name = name.trim().ifBlank { str(R.string.ai_profile_numbered_name, prefs.aiProfiles.size + 1) },
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
-            apiKey = apiKey.trim().ifBlank { base.apiKey }
+            apiKey = apiKey.trim().ifBlank { base.apiKey },
+            provider = AiProvider.normalize(provider)
         )
         prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)
         prefs.activeAiProfileId = profile.id

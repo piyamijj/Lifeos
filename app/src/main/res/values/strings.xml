@@ -243,4 +243,11 @@
     <string name="solver_image_read_error">Fotoğraf okunamadı. Başka bir görsel deneyin.</string>
     <string name="solver_photo_default_question">Fotoğraftaki problemi çöz.</string>
     <string name="ai_error_image_unsupported">Seçili model görsel göndermeyi desteklemiyor. Ayarlardan görsel destekli bir model seçin.</string>
+    <!-- AI provider selection -->
+    <string name="settings_ai_provider">Sağlayıcı türü</string>
+    <string name="settings_ai_provider_openai">OpenAI uyumlu</string>
+    <string name="settings_ai_provider_gemini">Google Gemini</string>
+    <string name="settings_ai_preset_gemini">Gemini şablonu</string>
+    <string name="settings_ai_preset_gemini_openai">Gemini (OpenAI uyumlu) şablonu</string>
+    <string name="settings_ai_provider_hint">Her kullanıcı kendi API anahtarını girer (Gemini anahtarı Google AI Studio\'dan alınır). Varsayılan anahtar isteğe bağlıdır; kendi profilinizi eklemeniz önerilir.</string>
 </resources>

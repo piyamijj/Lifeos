@@ -9,7 +9,9 @@ data class AiProfile(
     val name: String,
     val baseUrl: String,
     val model: String,
-    val apiKey: String
+    val apiKey: String,
+    /** "openai" (OpenAI-compatible /chat/completions) or "gemini" (Google generateContent). Null in old saved JSON = openai. */
+    val provider: String? = AiProvider.OPENAI
 ) {
     companion object {
         const val DEFAULT_ID = "default"
@@ -46,3 +48,17 @@ object AiProfiles {
 
     fun remove(list: List<AiProfile>, id: String): List<AiProfile> = list.filterNot { it.id == id }
 }
+
+/** Provider kinds a profile can use. */
+object AiProvider {
+    const val OPENAI = "openai"
+    const val GEMINI = "gemini"
+
+    const val GEMINI_NATIVE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+    const val GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    const val GEMINI_DEFAULT_MODEL = "gemini-flash-latest"
+
+    fun normalize(p: String?): String = if (p == GEMINI) GEMINI else OPENAI
+}
+
+val AiProfile.providerType: String get() = AiProvider.normalize(provider)
