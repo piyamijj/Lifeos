@@ -49,6 +49,7 @@ data class SolverUiState(
 @HiltViewModel
 class SolverViewModel @Inject constructor(
     private val aiRepo: AiRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val historyDao: SolverHistoryDao
 ) : ViewModel() {
 
@@ -62,18 +63,35 @@ class SolverViewModel @Inject constructor(
     )
 
     fun solve() {
-        val q = _uiState.value.question.trim()
-        if (q.isBlank()) return
+        val state = _uiState.value
+        val uri = state.imageUri
+        val typed = state.question.trim()
+        if (typed.isBlank() && uri == null) return
 
-        _uiState.value = _uiState.value.copy(isLoading = true, error = null, answer = "")
+        _uiState.value = state.copy(isLoading = true, error = null, answer = "")
         viewModelScope.launch {
+            // Photo -> downsized JPEG data URL (vision model). Done off the main thread.
+            var dataUrl: String? = null
+            if (uri != null) {
+                dataUrl = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.lifeos.app.core.util.ImageUtil.toJpegDataUrl(context, uri)
+                }
+                if (dataUrl == null) {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = aiRepo.localizedString(R.string.solver_image_read_error)
+                    )
+                    return@launch
+                }
+            }
+            val q = typed.ifBlank { aiRepo.localizedString(R.string.solver_photo_default_question) }
             val chatId = aiRepo.createChat("Solver")
-            val prompt = buildPrompt(q)
             val result = aiRepo.sendMessage(
                 chatId = chatId,
-                userText = prompt,
-                systemPrompt = aiRepo.localizedString(com.lifeos.app.R.string.solver_system_prompt),
-                memoryEnabled = false
+                userText = buildPrompt(q),
+                systemPrompt = aiRepo.localizedString(R.string.solver_system_prompt),
+                memoryEnabled = false,
+                imageDataUrl = dataUrl
             )
             when (result) {
                 is AiResult.Success -> {
@@ -82,12 +100,18 @@ class SolverViewModel @Inject constructor(
                         SolverHistoryEntity(
                             question = q,
                             answer = result.content,
-                            imageUri = _uiState.value.imageUri?.toString()
+                            imageUri = uri?.toString()
                         )
                     )
                 }
                 is AiResult.Error -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)
+                    val msg = when (result.message) {
+                        "NO_KEY" -> aiRepo.localizedString(R.string.ai_error_no_key)
+                        "RATE_LIMIT" -> aiRepo.localizedString(R.string.ai_error_rate_limit)
+                        "IMAGE_UNSUPPORTED" -> aiRepo.localizedString(R.string.ai_error_image_unsupported)
+                        else -> result.message
+                    }
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = msg)
                 }
             }
         }
@@ -115,6 +139,23 @@ fun SolverScreen(
     val imagePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri -> viewModel.setImageUri(uri) }
+
+    // Camera: TakePicture writes a full-resolution photo to our cache via FileProvider.
+    val context = LocalContext.current
+    var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    val takePictureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) viewModel.setImageUri(pendingPhotoUri)
+    }
+    fun launchCamera() {
+        val dir = java.io.File(context.cacheDir, "photos").apply { mkdirs() }
+        val file = java.io.File.createTempFile("solve_", ".jpg", dir)
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+        pendingPhotoUri = uri
+        takePictureLauncher.launch(uri)
+    }
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchCamera()
+    }
 
     Scaffold(
         topBar = {
@@ -149,6 +190,17 @@ fun SolverScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
+                        onClick = {
+                            if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) launchCamera()
+                            else cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.PhotoCamera, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.solver_take_photo))
+                    }
+                    OutlinedButton(
                         onClick = { imagePickerLauncher.launch("image/*") },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -159,7 +211,7 @@ fun SolverScreen(
                     Button(
                         onClick = { viewModel.solve() },
                         modifier = Modifier.weight(1f),
-                        enabled = state.question.isNotBlank() && !state.isLoading
+                        enabled = (state.question.isNotBlank() || state.imageUri != null) && !state.isLoading
                     ) {
                         Text(stringResource(R.string.solver_solve))
                     }

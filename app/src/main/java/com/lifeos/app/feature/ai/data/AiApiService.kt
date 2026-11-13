@@ -5,9 +5,29 @@ import retrofit2.http.*
 
 // ─── Request Models ──────────────────────────────────────────────────────────
 
+/** Request message. [content] is a String, or a List<AiContentPart> for text+image (OpenAI vision format). */
 data class AiMessage(
     val role: String,
-    val content: String
+    val content: Any
+)
+
+data class AiContentPart(
+    val type: String,
+    val text: String? = null,
+    val image_url: AiImageUrl? = null
+) {
+    companion object {
+        fun text(t: String) = AiContentPart("text", text = t)
+        fun image(dataUrl: String) = AiContentPart("image_url", image_url = AiImageUrl(dataUrl))
+    }
+}
+
+data class AiImageUrl(val url: String)
+
+/** Response message (content is always a string). */
+data class AiResponseMessage(
+    val role: String?,
+    val content: String?
 )
 
 data class AiChatRequest(
@@ -26,7 +46,7 @@ data class AiChatResponse(
 )
 
 data class AiChoice(
-    val message: AiMessage?,
+    val message: AiResponseMessage?,
     val delta: AiDelta?,
     val finish_reason: String?
 )

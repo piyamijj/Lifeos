@@ -191,7 +191,7 @@
     <string name="browser_blocked_title">This page was blocked</string>
     <string name="browser_blocked_body">Child safety mode blocked this site. It can be turned off in Settings.</string>
     <string name="privacy_device_only_title">Where is your data?</string>
-    <string name="privacy_device_only_body">• Chat history, settings, API keys and the VLESS link are stored only on this device (keys are encrypted).\n• Only the messages you send go to the AI; earlier messages of the same chat are also sent as context. Your steps, heart rate and location data are not sent to the AI.\n• Turning a location into an address uses your device\'s system service, which may work online.\n• News is loaded from the news sites and browser pages from the sites you open. When VLESS is on, app traffic passes through your server.\n• The app has no ads or tracking.</string>
+    <string name="privacy_device_only_body">• Chat history, settings, API keys and the VLESS link are stored only on this device (keys are encrypted).\n• Only the messages you send (and the photo, if you use photo solving) go to the AI; earlier messages of the same chat are also sent as context. Your steps, heart rate and location data are not sent to the AI.\n• Turning a location into an address uses your device\'s system service, which may work online.\n• News is loaded from the news sites and browser pages from the sites you open. When VLESS is on, app traffic passes through your server.\n• The app has no ads or tracking.</string>
 
     <!-- Moved from hardcoded text -->
     <string name="browser_vless_note">When the VLESS proxy is active, this browser\'s traffic is tunnelled</string>
@@ -225,4 +225,24 @@
     <string name="teacher_prompt_grammar">Explain an important topic in %1$s grammar.</string>
     <string name="teacher_prompt_quiz">Make me a short 5-question quiz in %1$s.</string>
     <string name="teacher_prompt_hello">Hello, what will I learn today?</string>
+    <!-- Scientific calculator -->
+    <string name="calc_tab_comp">CALC</string>
+    <string name="calc_tab_graph">GRAPH</string>
+    <string name="calc_tab_history">HISTORY</string>
+    <string name="calc_tab_solve">PHOTO</string>
+    <string name="calc_error">Error</string>
+    <string name="calc_choose_memory">Choose a memory (A, B, C, M)</string>
+    <string name="calc_stored">Saved to memory %1$s: %2$s</string>
+    <string name="calc_reset_memory">Reset</string>
+    <string name="graph_fn_label">f%1$d(x) =</string>
+    <string name="graph_zoom_in">Zoom in</string>
+    <string name="graph_zoom_out">Zoom out</string>
+    <string name="history_empty">No calculations yet</string>
+    <string name="history_clear">Clear history</string>
+    <string name="calc_solve_title">Solve a problem from a photo</string>
+    <string name="calc_solve_desc">Take a photo of the question or pick one from the gallery; the AI reads the image and solves it step by step. The photo is sent only to the AI address, only to solve it.</string>
+    <string name="calc_solve_button">Solve with photo</string>
+    <string name="solver_image_read_error">The photo could not be read. Try another image.</string>
+    <string name="solver_photo_default_question">Solve the problem in the photo.</string>
+    <string name="ai_error_image_unsupported">The selected model does not support images. Choose a vision-capable model in Settings.</string>
 </resources>

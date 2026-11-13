@@ -79,3 +79,4 @@
 -keep class libXray.** { *; }
 -keep class go.** { *; }
 -dontwarn libXray.**
+-keep class com.lifeos.app.feature.calculator.HistoryItem { <fields>; }
