@@ -25,3 +25,6 @@ web/out/
 
 # libXray AAR (fetched by scripts/fetch-libxray.sh)
 app/libs/*.aar
+
+# local build secrets
+local.properties

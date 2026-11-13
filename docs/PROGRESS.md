@@ -46,3 +46,15 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Kodda VLESS ekranından başka ekrana navigasyon yok (popBackStack sadece geri okunda). Bu yüzden "döndü" büyük olasılıkla uygulama sürecinin ölmesi (Xray/libXray native çökme) ve MainActivity'nin başlangıç ekranında yeniden açılması. Bu bir çıkarım; logcat ile doğrulanmadı.
 - Önlem: servis başlangıcı artık ana iş parçacığında değil; Throwable yakalanıp ekranda hata olarak gösteriliyor; Xray başlatılmadan önce "xray_start" işareti yazılıyor, süreç çökerse bir sonraki açılışta ekranda "Xray başlatılırken kapandı" mesajı çıkıyor.
 - Gerçek neden için: cihazı USB'ye bağlayıp `adb logcat -b crash` veya `adb logcat | grep -i -E "libXray|xray|FATAL|SIGSEGV"` çıktısı gerekli.
+
+## AI profilleri ve varsayılan anahtar (DOĞRULANMADI: CI/cihaz)
+- Varsayılan: base URL https://top-tools-ai.com/api/v1, model Top-Tools-Ai (kodda). API anahtarı REPOYA YAZILMAZ: derleme zamanında AI_DEFAULT_API_KEY (GitHub Actions secret veya local.properties) -> BuildConfig; secret yoksa boş.
+- Ayarlar > Yapay Zeka: profil çipleri (Varsayılan + kayıtlı), ad/endpoint/model/anahtar düzenleme, "Yeni profil olarak kaydet", "Varsayılana dön", "Profili sil". Kayıtlı profiller EncryptedSharedPreferences içinde (JSON). Eski tek-anahtar ayarı otomatik "Eski ayar" profiline taşınır.
+- Güvenlik notu: BuildConfig'e gömülen anahtar APK'dan çıkarılabilir; yalnızca özel repo/test amaçlı. Üretimde kullanıcı kendi anahtarını girmeli.
+- Secret ekleme: Settings > Secrets and variables > Actions > New repository secret: AI_DEFAULT_API_KEY.
+
+## Varsayılan VLESS bağlantısı (DOĞRULANMADI: CI/cihaz)
+- Bağlantı repoda YOK: derleme zamanında VLESS_DEFAULT_URL (GitHub Actions secret / local.properties) -> BuildConfig; secret yoksa boş (uygulama kullanıcıdan link ister).
+- Ayarlar benzeri akış VLESS ekranında: kullanıcı kendi linkini yapıştırınca varsayılanı geçersiz kılar (şifreli saklanır), "Varsayılana dön" kendi linkini siler.
+- Tünel kapsamı varsayılan "sadece bu uygulama" (AI/haber/uygulama içi tarayıcı); diğer uygulamalar etkilenmez.
+- Secret'lar: AI_DEFAULT_API_KEY ve VLESS_DEFAULT_URL (Settings > Secrets and variables > Actions).

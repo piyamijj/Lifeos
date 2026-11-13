@@ -36,6 +36,9 @@ jobs:
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
+        env:
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
+          VLESS_DEFAULT_URL: ${{ secrets.VLESS_DEFAULT_URL }}
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -76,6 +79,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
+          VLESS_DEFAULT_URL: ${{ secrets.VLESS_DEFAULT_URL }}
 
       - name: Build Signed Release AAB
         run: ./gradlew bundleRelease --no-daemon
@@ -84,6 +89,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          AI_DEFAULT_API_KEY: ${{ secrets.AI_DEFAULT_API_KEY }}
+          VLESS_DEFAULT_URL: ${{ secrets.VLESS_DEFAULT_URL }}
 
       - name: Extract Version from Tag
         id: version
