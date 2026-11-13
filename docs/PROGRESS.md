@@ -70,3 +70,9 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Sabit metinler (VLESS, tarayıcı notu, profil adları, AI istemleri, adım sayar bildirimi) resource'a taşındı; values (tr), values-fa, values-en anahtarları birebir aynı (192).
 - Geri okları/Send ikonu AutoMirrored (RTL'de aynalanır).
 - ÇÖZÜLMEDİ: dış kaynaklı haber başlık/özetleri çevrilmiyor (tr -> Hürriyet, fa -> Radio Farda kaynağı seçiliyor; AI çeviri yok). Haber görsellerindeki gömülü yazılar dış kaynaktan geliyor, değiştirilemez. Uygulamanın kendi drawable'larında gömülü yazı yok (yalnızca ikon). Dil seçici hâlâ tr/fa (values-en yalnızca anahtar eşliği için; İngilizce seçici eklenmedi). SecurePreferences'taki "Varsayılan"/"Eski ayar" profil adları kayıtlı sabit metin (varsayılan UI'da çevriliyor).
+
+## Profesyonel hesap makinesi + fotoğraftan çözme (DOĞRULANMADI: CI/cihaz)
+- Referans: piyamijj/fx-smart-calculator (fx-991 tarzı: COMP/HIST/MEM/GRAPH/SOLVE). Uyarlanan: DEG/RAD, SHIFT (ters trig, 10ˣ, eˣ, ∛, x³, |x|, mod), STO + A/B/C/M/Ans hafızası, canlı önizleme, geçmiş (100 kayıt, dokununca geri çağırma), 2D grafik (3 fonksiyon, zoom), fotoğraf+AI çözücü. Web'deki mathjs/Plotly/Gemini kullanılmadı; yerel Kotlin ayrıştırıcı (ScientificEvaluator, birim testli).
+- Fotoğraftan çözme: SolverScreen artık kamera (FileProvider) veya galeri görselini 1280px JPEG'e küçültüp OpenAI vision biçiminde (content: [text, image_url(data URL)]) gönderiyor. Öncesinde görsel hiç gönderilmiyordu (sadece gösterilip saklanıyordu).
+- Varsayılan model Top-Tools-Ai-Basic: sunucu eski "Top-Tools-Ai" adını reddediyor (400 model_not_found); geçerli modeller Basic/Pro/Max. Gerçek istekle (CI dışı) test: metin 200 "pong", görsel isteği 200 (boş 1x1 görseli "tamamen boş" diye tanımladı => görsel kabul ediliyor).
+- Doğrulanmadı: gerçek bir matematik fotoğrafında çözüm kalitesi, kamera akışı, grafik çizimi, UI.

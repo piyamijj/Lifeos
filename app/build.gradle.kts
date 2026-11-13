@@ -44,7 +44,7 @@ android {
         // AI defaults. The key is injected at build time from the AI_DEFAULT_API_KEY env var
         // (GitHub Actions secret) or local.properties; it is never written to the repo. Empty if unset.
         buildConfigField("String", "AI_DEFAULT_BASE_URL", "\"https://top-tools-ai.com/api/v1\"")
-        buildConfigField("String", "AI_DEFAULT_MODEL", "\"Top-Tools-Ai\"")
+        buildConfigField("String", "AI_DEFAULT_MODEL", "\"Top-Tools-Ai-Basic\"")
         buildConfigField(
             "String", "AI_DEFAULT_API_KEY",
             buildConfigString(System.getenv("AI_DEFAULT_API_KEY") ?: localProps.getProperty("AI_DEFAULT_API_KEY") ?: "")

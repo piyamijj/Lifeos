@@ -190,7 +190,7 @@
     <string name="browser_blocked_title">این صفحه مسدود شد</string>
     <string name="browser_blocked_body">حالت ایمنی کودک این سایت را مسدود کرد. از تنظیمات می‌توان آن را خاموش کرد.</string>
     <string name="privacy_device_only_title">داده‌های شما کجاست؟</string>
-    <string name="privacy_device_only_body">• تاریخچهٔ گفتگو، تنظیمات، کلیدهای API و پیوند VLESS فقط روی همین دستگاه ذخیره می‌شود (کلیدها رمزگذاری‌شده).\n• فقط پیام‌هایی که خودتان می‌فرستید به هوش مصنوعی می‌رود؛ برای زمینه، پیام‌های قبلی همان گفتگو هم ارسال می‌شود. داده‌های گام، نبض و موقعیت شما به هوش مصنوعی ارسال نمی‌شود.\n• تبدیل موقعیت به آدرس از سرویس سیستمی دستگاه استفاده می‌کند که ممکن است آنلاین کار کند.\n• اخبار از سایت‌های خبری مربوطه و صفحات مرورگر از سایت‌های مربوطه بارگذاری می‌شود. اگر VLESS روشن باشد، ترافیک برنامه از سرور شما عبور می‌کند.\n• برنامه تبلیغات یا ردیابی ندارد.</string>
+    <string name="privacy_device_only_body">• تاریخچهٔ گفتگو، تنظیمات، کلیدهای API و پیوند VLESS فقط روی همین دستگاه ذخیره می‌شود (کلیدها رمزگذاری‌شده).\n• فقط پیام‌هایی که خودتان می‌فرستید (و در صورت استفاده از حل با عکس، همان عکس) به هوش مصنوعی می‌رود؛ برای زمینه، پیام‌های قبلی همان گفتگو هم ارسال می‌شود. داده‌های گام، نبض و موقعیت شما به هوش مصنوعی ارسال نمی‌شود.\n• تبدیل موقعیت به آدرس از سرویس سیستمی دستگاه استفاده می‌کند که ممکن است آنلاین کار کند.\n• اخبار از سایت‌های خبری مربوطه و صفحات مرورگر از سایت‌های مربوطه بارگذاری می‌شود. اگر VLESS روشن باشد، ترافیک برنامه از سرور شما عبور می‌کند.\n• برنامه تبلیغات یا ردیابی ندارد.</string>
     <!-- Moved from hardcoded text -->
     <string name="browser_vless_note">اگر پروکسی VLESS فعال باشد، ترافیک این مرورگر تونل می‌شود</string>
     <string name="vless_default_placeholder">••• پیوند پیش‌فرض (داخلی) •••</string>
@@ -223,4 +223,24 @@
     <string name="teacher_prompt_grammar">یک مبحث مهم از دستور زبان %1$s را توضیح بده.</string>
     <string name="teacher_prompt_quiz">یک آزمون کوتاه ۵ سؤالی به زبان %1$s برای من بساز.</string>
     <string name="teacher_prompt_hello">سلام، امروز چه چیزی یاد بگیرم؟</string>
+    <!-- Scientific calculator -->
+    <string name="calc_tab_comp">محاسبه</string>
+    <string name="calc_tab_graph">نمودار</string>
+    <string name="calc_tab_history">تاریخچه</string>
+    <string name="calc_tab_solve">عکس</string>
+    <string name="calc_error">خطا</string>
+    <string name="calc_choose_memory">حافظه را انتخاب کنید (A, B, C, M)</string>
+    <string name="calc_stored">در حافظهٔ %1$s ذخیره شد: %2$s</string>
+    <string name="calc_reset_memory">بازنشانی</string>
+    <string name="graph_fn_label">f%1$d(x) =</string>
+    <string name="graph_zoom_in">بزرگ‌نمایی</string>
+    <string name="graph_zoom_out">کوچک‌نمایی</string>
+    <string name="history_empty">هنوز محاسبه‌ای انجام نشده</string>
+    <string name="history_clear">پاک کردن تاریخچه</string>
+    <string name="calc_solve_title">حل مسئله از روی عکس</string>
+    <string name="calc_solve_desc">از سؤال عکس بگیرید یا از گالری انتخاب کنید؛ هوش مصنوعی تصویر را می‌خواند و گام‌به‌گام حل می‌کند. عکس فقط برای حل به نشانی هوش مصنوعی ارسال می‌شود.</string>
+    <string name="calc_solve_button">حل با عکس</string>
+    <string name="solver_image_read_error">عکس خوانده نشد. تصویر دیگری را امتحان کنید.</string>
+    <string name="solver_photo_default_question">مسئلهٔ داخل عکس را حل کن.</string>
+    <string name="ai_error_image_unsupported">مدل انتخاب‌شده ارسال تصویر را پشتیبانی نمی‌کند. در تنظیمات مدلی با پشتیبانی تصویر انتخاب کنید.</string>
 </resources>

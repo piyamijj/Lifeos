@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Photos taken for the question solver (cache; not backed up) -->
+    <cache-path name="photos" path="photos/" />
+</paths>

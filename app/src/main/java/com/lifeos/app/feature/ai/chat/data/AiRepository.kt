@@ -7,6 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.feature.ai.data.AiApiService
 import com.lifeos.app.feature.ai.data.AiChatRequest
+import com.lifeos.app.feature.ai.data.AiContentPart
 import com.lifeos.app.feature.ai.data.AiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -52,6 +53,7 @@ class AiRepository @Inject constructor(
         userText: String,
         systemPrompt: String? = null,
         memoryEnabled: Boolean = true,
+        imageDataUrl: String? = null,
         retryCount: Int = 0
     ): AiResult = withContext(Dispatchers.IO) {
         // Save user message
@@ -61,6 +63,14 @@ class AiRepository @Inject constructor(
         // Build context from RAG if memory enabled
         val effectiveSystem = withChildSafety(systemPrompt)
         val contextMessages = buildContext(chatId, userText, memoryEnabled, effectiveSystem)
+
+        // Vision: the last (just saved) user message becomes text + image parts; the image itself is never stored.
+        val outgoing = if (imageDataUrl != null && contextMessages.isNotEmpty()) {
+            contextMessages.dropLast(1) + AiMessage(
+                "user",
+                listOf(AiContentPart.text(userText), AiContentPart.image(imageDataUrl))
+            )
+        } else contextMessages
 
         val baseUrl = prefs.aiBaseUrl.trimEnd('/') + "/chat/completions"
         val apiKey = prefs.aiApiKey
@@ -74,15 +84,16 @@ class AiRepository @Inject constructor(
             val response = aiApiService.chat(
                 url = baseUrl,
                 auth = "Bearer $apiKey",
-                request = AiChatRequest(model = model, messages = contextMessages)
+                request = AiChatRequest(model = model, messages = outgoing)
             )
 
+            val errMsg = if (response.isSuccessful) "" else errorText(response) // body can be read only once
             when {
                 response.code() == 429 -> {
                     // Exponential backoff retry
                     if (retryCount < 3) {
                         delay((1000L * (1 shl retryCount)))
-                        return@withContext sendMessage(chatId, userText, systemPrompt, memoryEnabled, retryCount + 1)
+                        return@withContext sendMessage(chatId, userText, systemPrompt, memoryEnabled, imageDataUrl, retryCount + 1)
                     }
                     AiResult.Error("RATE_LIMIT", isRateLimit = true)
                 }
@@ -95,11 +106,22 @@ class AiRepository @Inject constructor(
                     )
                     AiResult.Success(content)
                 }
-                else -> AiResult.Error(response.body()?.error?.message ?: "HTTP ${response.code()}")
+                imageDataUrl != null && response.code() in listOf(400, 415, 422) &&
+                    Regex("image|vision|multimodal|content", RegexOption.IGNORE_CASE).containsMatchIn(errMsg) ->
+                    AiResult.Error("IMAGE_UNSUPPORTED")
+                else -> AiResult.Error(errMsg.ifBlank { "HTTP ${response.code()}" })
             }
         } catch (e: Exception) {
             AiResult.Error(e.message ?: "NETWORK_ERROR")
         }
+    }
+
+    /** Server error message from a non-2xx response body ({"error":{"message":...}}), or "". */
+    private fun errorText(response: retrofit2.Response<*>): String = try {
+        val raw = response.errorBody()?.string().orEmpty()
+        com.google.gson.Gson().fromJson(raw, com.lifeos.app.feature.ai.data.AiChatResponse::class.java)?.error?.message ?: raw.take(200)
+    } catch (e: Exception) {
+        ""
     }
 
     /** String resource in the selected app language (for prompts built outside Compose). */

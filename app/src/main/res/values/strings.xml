@@ -190,7 +190,7 @@
     <string name="browser_blocked_title">Bu sayfa engellendi</string>
     <string name="browser_blocked_body">Çocuk güvenliği modu bu siteyi engelledi. Ayarlardan kapatılabilir.</string>
     <string name="privacy_device_only_title">Verileriniz nerede?</string>
-    <string name="privacy_device_only_body">• Sohbet geçmişi, ayarlar, API anahtarları ve VLESS bağlantısı yalnızca bu cihazda saklanır (anahtarlar şifreli).\n• Yapay zekaya yalnızca sizin gönderdiğiniz mesajlar gider; bağlam için aynı sohbetteki önceki mesajlar da gönderilir. Adım, nabız ve konum verileriniz yapay zekaya gönderilmez.\n• Konum adresi çözümleme, cihazınızın sistem hizmetini kullanır; bu hizmet çevrimiçi çalışıyor olabilir.\n• Haberler ilgili haber sitelerinden, tarayıcı sayfaları ilgili sitelerden yüklenir. VLESS açıksa uygulama trafiği sizin sunucunuzdan geçer.\n• Uygulama reklam veya izleme içermez.</string>
+    <string name="privacy_device_only_body">• Sohbet geçmişi, ayarlar, API anahtarları ve VLESS bağlantısı yalnızca bu cihazda saklanır (anahtarlar şifreli).\n• Yapay zekaya yalnızca sizin gönderdiğiniz mesajlar (ve fotoğraftan çözmeyi kullanırsanız o fotoğraf) gider; bağlam için aynı sohbetteki önceki mesajlar da gönderilir. Adım, nabız ve konum verileriniz yapay zekaya gönderilmez.\n• Konum adresi çözümleme, cihazınızın sistem hizmetini kullanır; bu hizmet çevrimiçi çalışıyor olabilir.\n• Haberler ilgili haber sitelerinden, tarayıcı sayfaları ilgili sitelerden yüklenir. VLESS açıksa uygulama trafiği sizin sunucunuzdan geçer.\n• Uygulama reklam veya izleme içermez.</string>
     <!-- Moved from hardcoded text -->
     <string name="browser_vless_note">VLESS proxy aktifse bu tarayıcı trafiği tünellenir</string>
     <string name="vless_default_placeholder">••• Varsayılan (gömülü) bağlantı •••</string>
@@ -223,4 +223,24 @@
     <string name="teacher_prompt_grammar">%1$s gramerinde önemli bir konu anlat.</string>
     <string name="teacher_prompt_quiz">Bana %1$s dilinde 5 soruluk kısa bir sınav yap.</string>
     <string name="teacher_prompt_hello">Merhaba, bugün ne öğreneceğim?</string>
+    <!-- Scientific calculator -->
+    <string name="calc_tab_comp">HESAP</string>
+    <string name="calc_tab_graph">GRAFİK</string>
+    <string name="calc_tab_history">GEÇMİŞ</string>
+    <string name="calc_tab_solve">FOTOĞRAF</string>
+    <string name="calc_error">Hata</string>
+    <string name="calc_choose_memory">Hafıza seçin (A, B, C, M)</string>
+    <string name="calc_stored">%1$s hafızasına kaydedildi: %2$s</string>
+    <string name="calc_reset_memory">Sıfırla</string>
+    <string name="graph_fn_label">f%1$d(x) =</string>
+    <string name="graph_zoom_in">Yakınlaştır</string>
+    <string name="graph_zoom_out">Uzaklaştır</string>
+    <string name="history_empty">Henüz işlem yok</string>
+    <string name="history_clear">Geçmişi temizle</string>
+    <string name="calc_solve_title">Fotoğraftan problem çöz</string>
+    <string name="calc_solve_desc">Sorunun fotoğrafını çekin veya galeriden seçin; yapay zeka görseli okuyup adım adım çözsün. Fotoğraf yalnızca çözüm için yapay zeka adresine gönderilir.</string>
+    <string name="calc_solve_button">Fotoğraf ile çöz</string>
+    <string name="solver_image_read_error">Fotoğraf okunamadı. Başka bir görsel deneyin.</string>
+    <string name="solver_photo_default_question">Fotoğraftaki problemi çöz.</string>
+    <string name="ai_error_image_unsupported">Seçili model görsel göndermeyi desteklemiyor. Ayarlardan görsel destekli bir model seçin.</string>
 </resources>
