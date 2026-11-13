@@ -66,6 +66,14 @@ class VlessViewModel @Inject constructor(
             val config = VlessParser.parse(savedUrl)
             _uiState.value = _uiState.value.copy(urlInput = "••• Kaydedilmiş bağlantı mevcut •••", config = config)
         }
+        val diagPrefs = context.getSharedPreferences(LifeOsVpnService.DIAG_PREFS, Context.MODE_PRIVATE)
+        if (diagPrefs.getString(LifeOsVpnService.DIAG_KEY, null) == "xray_start") {
+            diagPrefs.edit().putString(LifeOsVpnService.DIAG_KEY, "crashed").commit()
+            _uiState.value = _uiState.value.copy(
+                status = VlessStatus.ERROR,
+                testResult = "Önceki denemede uygulama Xray başlatılırken kapandı (olası native çökme). Sunucu bilgilerini ve cihazı kontrol edin."
+            )
+        }
         // Mirror the real VpnService state.
         viewModelScope.launch {
             LifeOsVpnService.status.collect { s ->

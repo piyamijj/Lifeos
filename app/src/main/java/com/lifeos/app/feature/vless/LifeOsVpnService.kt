@@ -30,8 +30,15 @@ class LifeOsVpnService : VpnService() {
 
     private var vpnInterface: ParcelFileDescriptor? = null
     private var core: ProxyCore = NoopProxyCore
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun diag(stage: String) {
+        getSharedPreferences(DIAG_PREFS, MODE_PRIVATE).edit().putString(DIAG_KEY, stage).commit()
+    }
 
     companion object {
+        const val DIAG_PREFS = "vless_diag"
+        const val DIAG_KEY = "stage"
         const val ACTION_START = "com.lifeos.app.VLESS_START"
         const val ACTION_STOP = "com.lifeos.app.VLESS_STOP"
 
@@ -59,12 +66,19 @@ class LifeOsVpnService : VpnService() {
                 stopVpn()
                 stopSelf()
             }
-            else -> startVpn()
+            else -> worker.execute {
+                try {
+                    startVpn()
+                } catch (t: Throwable) {
+                    fail("Beklenmeyen hata: ${t.javaClass.simpleName}: ${t.message}")
+                }
+            }
         }
         return START_NOT_STICKY
     }
 
     private fun fail(message: String) {
+        diag("failed")
         _lastError.value = message
         _status.value = VlessStatus.ERROR
         stopVpn(keepStatus = true)
@@ -105,7 +119,9 @@ class LifeOsVpnService : VpnService() {
         }
 
         val json = XrayConfigBuilder.build(config, tunFd = xrayFd)
+        diag("xray_start") // if the process dies natively inside Xray, the next launch reports it
         val result = core.start(json) { fd -> protect(fd) }
+        diag(if (result.isSuccess) "ok" else "failed")
         if (result.isFailure) {
             runCatching { ParcelFileDescriptor.adoptFd(xrayFd).close() }
             return fail("Xray başlatılamadı: ${result.exceptionOrNull()?.cause?.message ?: result.exceptionOrNull()?.message}")
