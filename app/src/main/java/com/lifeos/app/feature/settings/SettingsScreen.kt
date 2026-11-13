@@ -2,6 +2,8 @@ package com.lifeos.app.feature.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.lifeos.app.core.data.AiProfile
@@ -98,6 +100,16 @@ fun SettingsScreen(
                         checked = state.isDarkTheme,
                         onCheckedChange = { viewModel.setDarkTheme(it) }
                     )
+                }
+            }
+
+            // ── Child safety ─────────────────────────────────────────────────
+            item {
+                SectionHeader(stringResource(R.string.settings_child_safety_title))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_child_safety_desc), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.width(8.dp))
+                    Switch(checked = state.childSafety, onCheckedChange = { viewModel.setChildSafety(it) })
                 }
             }
 
@@ -248,7 +260,15 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showPrivacy = false },
             title = { Text(stringResource(R.string.ai_privacy_title)) },
-            text = { Text(stringResource(R.string.ai_privacy_body)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.privacy_device_only_title), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.privacy_device_only_body))
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.ai_privacy_body))
+                }
+            },
             confirmButton = {
                 TextButton(onClick = { showPrivacy = false }) {
                     Text(stringResource(R.string.ok))

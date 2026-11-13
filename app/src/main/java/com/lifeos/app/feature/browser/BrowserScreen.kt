@@ -20,7 +20,25 @@ import com.lifeos.app.R
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BrowserScreen(navController: NavController) {
+fun BrowserScreen(
+    navController: NavController,
+    viewModel: BrowserViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+) {
+    val lastRequested = remember { arrayOf("") }
+    val blockedTitle = stringResource(R.string.browser_blocked_title)
+    val blockedBody = stringResource(R.string.browser_blocked_body)
+    // Loads [target], or a small notice page when child-safety mode blocks it.
+    fun safeLoad(view: WebView, target: String) {
+        val u = com.lifeos.app.core.safety.ChildSafety.normalizeUrl(target)
+        if (viewModel.childSafety && !com.lifeos.app.core.safety.ChildSafety.isUrlAllowed(u)) {
+            val html = "<html><body style=\"font-family:sans-serif;text-align:center;padding:40px\"><h2>" +
+                android.text.TextUtils.htmlEncode(blockedTitle) + "</h2><p>" +
+                android.text.TextUtils.htmlEncode(blockedBody) + "</p></body></html>"
+            view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+        } else {
+            view.loadUrl(u)
+        }
+    }
     var url by remember { mutableStateOf("https://www.google.com") }
     var inputUrl by remember { mutableStateOf("https://www.google.com") }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -99,19 +117,32 @@ fun BrowserScreen(navController: NavController) {
                             builtInZoomControls = true
                             displayZoomControls = false
                         }
-                        webViewClient = WebViewClient()
+                        webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                                val target = request.url.toString()
+                                if (viewModel.childSafety && !com.lifeos.app.core.safety.ChildSafety.isUrlAllowed(target)) {
+                                    safeLoad(view, target)
+                                    return true
+                                }
+                                return false
+                            }
+                        }
                         webChromeClient = object : WebChromeClient() {
                             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                 progress = newProgress / 100f
                                 isLoading = newProgress < 100
                             }
                         }
-                        loadUrl(url)
+                        lastRequested[0] = url
+                        safeLoad(this, url)
                         webView = this
                     }
                 },
                 update = { view ->
-                    if (view.url != url) view.loadUrl(url)
+                    if (url != lastRequested[0]) {
+                        lastRequested[0] = url
+                        safeLoad(view, url)
+                    }
                 },
                 modifier = Modifier.fillMaxSize()
             )
