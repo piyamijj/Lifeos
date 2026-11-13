@@ -12,6 +12,8 @@ Ortam notu: Çalışma ortamında JDK/Node yok; aşağıdaki hiçbir değişikli
 
 - Adım 4: launcher PNG ikonları (48-192 px) üretildi; CI workflow incelendi; web build işi önerisi docs/ci-web-job.yml (ci.yml değiştirilemedi: push izni "workflows" yok). GitHub Actions sonuçlarına API erişimim yok (403) — CI sonucu elle kontrol edilmeli: https://github.com/piyamijj/Lifeos/actions
 
+- VLESS Reality: VlessParser spx/encryption/support-x25519mlkem768 alanları, XrayConfigBuilder spiderX, Panodan yapıştır düğmesi, VlessRealityTest (sahte veriyle). Link şifreli SecurePreferences'ta saklanır, repoda yok. CI/cihazda DOĞRULANMADI.
+
 ## Sıradaki
 - Adım 3: VLESS/libXray; Adım 4: launcher ikonu + CI doğrulaması.
 

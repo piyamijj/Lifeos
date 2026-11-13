@@ -12,11 +12,18 @@ data class VlessConfig(
     val fp: String,
     val pbk: String,
     val sid: String,
-    val remark: String
+    val remark: String,
+    /** Reality SpiderX (spx). */
+    val spx: String = "",
+    /** VLESS encryption ("none" unless the link sets a VLESS-encryption string). */
+    val encryption: String = "none",
+    /** Share-link hint support-x25519mlkem768=true: no Xray field exists; Chrome uTLS already offers X25519MLKEM768. */
+    val supportsMlkem: Boolean = false
 )
 
 object VlessParser {
     fun parse(url: String): VlessConfig? {
+        val url = url.trim()
         if (!url.startsWith("vless://")) return null
         return try {
             val withoutScheme = url.removePrefix("vless://")
@@ -31,7 +38,7 @@ object VlessParser {
             val hostPort = if (queryIdx >= 0) main.substring(0, queryIdx) else main
             val query = if (queryIdx >= 0) main.substring(queryIdx + 1) else ""
             val colonIdx = hostPort.lastIndexOf(':')
-            val host = if (colonIdx >= 0) hostPort.substring(0, colonIdx) else hostPort
+            val host = (if (colonIdx >= 0) hostPort.substring(0, colonIdx) else hostPort).trim('[', ']')
             val port = if (colonIdx >= 0) hostPort.substring(colonIdx + 1).toIntOrNull() ?: 443 else 443
             val params = query.split('&').associate { kv ->
                 val eq = kv.indexOf('=')
@@ -48,7 +55,10 @@ object VlessParser {
                 fp = params["fp"] ?: "",
                 pbk = params["pbk"] ?: "",
                 sid = params["sid"] ?: "",
-                remark = remark
+                remark = remark,
+                spx = params["spx"] ?: "",
+                encryption = params["encryption"]?.ifEmpty { null } ?: "none",
+                supportsMlkem = params["support-x25519mlkem768"] == "true"
             )
         } catch (_: Exception) { null }
     }

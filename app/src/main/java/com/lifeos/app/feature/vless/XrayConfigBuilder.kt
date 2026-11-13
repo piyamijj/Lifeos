@@ -52,7 +52,7 @@ object XrayConfigBuilder {
 
         val user = JsonObject().apply {
             addProperty("id", c.uuid)
-            addProperty("encryption", "none")
+            addProperty("encryption", c.encryption.ifEmpty { "none" })
             if (c.flow.isNotEmpty()) addProperty("flow", c.flow)
         }
         val stream = JsonObject().apply {
@@ -69,6 +69,7 @@ object XrayConfigBuilder {
                     addProperty("fingerprint", c.fp.ifEmpty { "chrome" })
                     addProperty("publicKey", c.pbk)
                     addProperty("shortId", c.sid)
+                    if (c.spx.isNotEmpty()) addProperty("spiderX", c.spx)
                 })
             }
             if (c.type == "ws") add("wsSettings", JsonObject().apply {
