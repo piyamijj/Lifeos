@@ -1,154 +1,116 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState } from "react";
+import { PageShell, card, btn, input } from "../components/PageShell";
 
-// Simple VLESS URL parser (mirrors Android VlessParser)
-function parseVless(url: string) {
+type Vless = {
+  uuid: string; host: string; port: number; remark: string;
+  type: string; security: string; sni: string; fp: string; flow: string; encryption: string;
+  pbk: string; sid: string; spx: string; path: string; mlkem: boolean;
+};
+
+// Mirrors the Android VlessParser fields (parse only; no connection is made here).
+function parseVless(raw: string): Vless | null {
   try {
+    const url = raw.trim();
     if (!url.startsWith("vless://")) return null;
-    const withoutScheme = url.slice(8);
-    const atIdx = withoutScheme.indexOf("@");
-    if (atIdx < 0) return null;
-    const uuid = withoutScheme.slice(0, atIdx);
-    const rest = withoutScheme.slice(atIdx + 1);
-    const hashIdx = rest.indexOf("#");
-    const main = hashIdx >= 0 ? rest.slice(0, hashIdx) : rest;
-    const remark = hashIdx >= 0 ? rest.slice(hashIdx + 1) : "";
-    const queryIdx = main.indexOf("?");
-    const hostPort = queryIdx >= 0 ? main.slice(0, queryIdx) : main;
-    const query = queryIdx >= 0 ? main.slice(queryIdx + 1) : "";
-    const colonIdx = hostPort.lastIndexOf(":");
-    const host = colonIdx >= 0 ? hostPort.slice(0, colonIdx) : hostPort;
-    const port = colonIdx >= 0 ? parseInt(hostPort.slice(colonIdx + 1)) || 443 : 443;
-    const params: Record<string, string> = {};
-    query.split("&").forEach((kv) => {
-      const [k, v] = kv.split("=");
-      if (k) params[k] = v ? decodeURIComponent(v) : "";
-    });
-    return { uuid, host, port, remark, ...params };
+    const body = url.slice(8);
+    const at = body.indexOf("@");
+    if (at < 0) return null;
+    const uuid = body.slice(0, at);
+    let rest = body.slice(at + 1);
+    let remark = "";
+    const hash = rest.indexOf("#");
+    if (hash >= 0) { remark = decodeURIComponent(rest.slice(hash + 1)); rest = rest.slice(0, hash); }
+    const q = rest.indexOf("?");
+    const hostPort = q >= 0 ? rest.slice(0, q) : rest;
+    const query = q >= 0 ? rest.slice(q + 1) : "";
+    const colon = hostPort.lastIndexOf(":");
+    const host = (colon >= 0 ? hostPort.slice(0, colon) : hostPort).replace(/^\[|\]$/g, "");
+    const port = colon >= 0 ? parseInt(hostPort.slice(colon + 1), 10) || 443 : 443;
+    if (!uuid || !host) return null;
+    const p = new URLSearchParams(query);
+    const g = (k: string) => p.get(k) ?? "";
+    return {
+      uuid, host, port, remark,
+      type: g("type") || "tcp", security: g("security") || "none", sni: g("sni"), fp: g("fp"),
+      flow: g("flow"), encryption: g("encryption") || "none", pbk: g("pbk"), sid: g("sid"),
+      spx: g("spx"), path: g("path"), mlkem: g("support-x25519mlkem768") === "true",
+    };
   } catch {
     return null;
   }
 }
 
 export default function VlessPage() {
-  const [urlInput, setUrlInput] = useState("");
-  const [config, setConfig] = useState<Record<string, any> | null>(null);
+  const [text, setText] = useState("");
+  const [cfg, setCfg] = useState<Vless | null>(null);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState<"idle" | "testing" | "ok" | "fail">("idle");
-  const [testMsg, setTestMsg] = useState("");
+  const [copied, setCopied] = useState("");
 
-  const handleParse = () => {
-    const parsed = parseVless(urlInput.trim());
-    if (!parsed) {
-      setError("Geçersiz VLESS URL'si. vless:// ile başlamalıdır.");
-      setConfig(null);
-    } else {
-      setError("");
-      setConfig(parsed);
-    }
+  const parse = () => {
+    const c = parseVless(text);
+    if (!c) { setCfg(null); setError("Geçersiz VLESS bağlantısı (vless://UUID@sunucu:port?... biçiminde olmalı)."); return; }
+    setError(""); setCfg(c);
   };
 
-  const handleTest = async () => {
-    if (!config) return;
-    setStatus("testing");
-    setTestMsg("Bağlantı test ediliyor…");
-    // Web ortamında gerçek proxy testi yapılamaz; simüle edilir
-    await new Promise((r) => setTimeout(r, 1500));
-    setStatus("ok");
-    setTestMsg(`✓ Yapılandırma geçerli: ${config.host}:${config.port}`);
+  const copy = async (value: string, what: string) => {
+    try { await navigator.clipboard.writeText(value); setCopied(what + " kopyalandı"); }
+    catch { setCopied("Kopyalanamadı; metni elle seçip kopyalayın."); }
   };
+
+  const rows: [string, string][] = cfg ? [
+    ["Ad", cfg.remark], ["Sunucu (host)", cfg.host], ["Port", String(cfg.port)], ["UUID", cfg.uuid],
+    ["Ağ (type)", cfg.type], ["Güvenlik (security)", cfg.security], ["SNI", cfg.sni], ["Parmak izi (fp)", cfg.fp],
+    ["Flow", cfg.flow], ["Şifreleme", cfg.encryption], ["Public key (pbk)", cfg.pbk], ["Short ID (sid)", cfg.sid],
+    ["SpiderX (spx)", cfg.spx], ["Path", cfg.path], ["X25519MLKEM768 ipucu", cfg.mlkem ? "evet" : ""],
+  ] : [];
 
   return (
-    <main style={{ maxWidth: 700, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif", background: "#0A0E1A", minHeight: "100vh", color: "#E0E6F0" }}>
-      <a href="/" style={{ color: "#00D4FF", textDecoration: "none", fontSize: 14 }}>← Ana Ekran</a>
-      <h1 style={{ margin: "16px 0 8px", color: "#00D4FF" }}>🔐 VLESS Proxy Yapılandırıcı</h1>
-      <p style={{ color: "#B0C4D8", fontSize: 14, marginBottom: 24 }}>
-        Kendi VLESS sunucunuzun bağlantısını buraya yapıştırın. Hiçbir veri sunucuya gönderilmez — tüm işlem tarayıcınızda gerçekleşir.
-      </p>
-
-      {/* URL input */}
-      <textarea
-        value={urlInput}
-        onChange={(e) => setUrlInput(e.target.value)}
-        placeholder="vless://UUID@host:port?security=tls&sni=example.com&type=ws#MyProxy"
-        style={{
-          width: "100%", minHeight: 100, background: "#111827",
-          border: "1px solid rgba(0,212,255,0.3)", color: "#E0E6F0",
-          borderRadius: 8, padding: 12, fontSize: 13, resize: "vertical",
-          boxSizing: "border-box"
-        }}
-      />
-
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button
-          onClick={handleParse}
-          style={{
-            background: "#00D4FF", color: "#001F2A", padding: "10px 20px",
-            border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer"
-          }}
-        >
-          Ayrıştır
-        </button>
-        {config && (
-          <button
-            onClick={handleTest}
-            style={{
-              background: "transparent", border: "1px solid #00D4FF",
-              color: "#00D4FF", padding: "10px 20px", borderRadius: 8, cursor: "pointer"
-            }}
-          >
-            {status === "testing" ? "Test ediliyor…" : "Test Et"}
-          </button>
-        )}
-        <button
-          onClick={() => { setUrlInput(""); setConfig(null); setError(""); setStatus("idle"); setTestMsg(""); }}
-          style={{
-            background: "transparent", border: "1px solid rgba(255,76,110,0.5)",
-            color: "#FF4C6E", padding: "10px 20px", borderRadius: 8, cursor: "pointer"
-          }}
-        >
-          Temizle
-        </button>
+    <PageShell title="VLESS Proxy" icon="🔐">
+      <div style={{ ...card, borderColor: "rgba(255,170,0,0.5)", background: "rgba(255,170,0,0.07)" }}>
+        <strong style={{ color: "#FFAA00" }}>Bağlantı yalnızca Android uygulamasında kurulur.</strong>
+        <div style={{ color: "#B0C4D8", fontSize: 14, marginTop: 6, lineHeight: 1.5 }}>
+          Bir web sayfası tarayıcıdan VPN/proxy tüneli açamaz. Bu sayfa yalnızca bağlantınızı çözümleyip doğru okunup
+          okunmadığını gösterir. Veriler tarayıcınızdan çıkmaz ve saklanmaz.
+        </div>
       </div>
 
-      {error && <p style={{ color: "#FF4C6E", marginTop: 8, fontSize: 14 }}>{error}</p>}
-      {testMsg && (
-        <p style={{ color: status === "ok" ? "#00FF88" : "#FF4C6E", marginTop: 8, fontSize: 14 }}>
-          {testMsg}
-        </p>
-      )}
+      <div style={card}>
+        <textarea
+          style={{ ...input, minHeight: 90, fontFamily: "monospace" }}
+          placeholder="vless://UUID@sunucu:443?security=reality&..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-label="VLESS bağlantısı"
+        />
+        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button style={btn} onClick={parse}>Ayrıştır</button>
+          <button style={{ ...btn, background: "#16213A", color: "#E0E6F0" }} onClick={() => { setText(""); setCfg(null); setError(""); setCopied(""); }}>Temizle</button>
+        </div>
+        {error && <p style={{ color: "#FF6B6B" }}>{error}</p>}
+      </div>
 
-      {/* Parsed config display */}
-      {config && (
-        <div style={{
-          marginTop: 20, background: "#111827",
-          border: "1px solid rgba(0,212,255,0.2)", borderRadius: 12, padding: 20
-        }}>
-          <h3 style={{ margin: "0 0 12px", color: "#00FF88", fontSize: 16 }}>📋 Ayrıştırılan Yapılandırma</h3>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      {cfg && (
+        <div style={card}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <tbody>
-              {Object.entries(config).map(([k, v]) => (
-                <tr key={k} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                  <td style={{ padding: "6px 8px", color: "#7B8A9A", width: 120 }}>{k}</td>
-                  <td style={{ padding: "6px 8px", wordBreak: "break-all" }}>
-                    {k === "uuid" ? "••••••••-••••-••••-••••-••••••••" + String(v).slice(-4) : String(v) || "—"}
-                  </td>
+              {rows.filter(([, v]) => v).map(([k, v]) => (
+                <tr key={k} style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+                  <td style={{ padding: "6px 8px", color: "#8899AA", whiteSpace: "nowrap", verticalAlign: "top" }}>{k}</td>
+                  <td style={{ padding: "6px 8px", wordBreak: "break-all", fontFamily: "monospace" }}>{v}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button style={btn} onClick={() => copy(text.trim(), "Bağlantı")}>Android uygulamasına aktar (linki kopyala)</button>
+          </div>
+          <p style={{ color: "#B0C4D8", fontSize: 13, lineHeight: 1.5 }}>
+            Ardından Android uygulamasında <b>VLESS Proxy</b> ekranını açıp <b>Panodan yapıştır</b> düğmesine, sonra <b>Bağlan</b>&#39;a basın.
+          </p>
+          {copied && <p style={{ color: "#00FF88" }} aria-live="polite">{copied}</p>}
         </div>
       )}
-
-      {/* Disclaimer */}
-      <div style={{
-        marginTop: 32, padding: 16,
-        background: "rgba(255,107,53,0.1)", border: "1px solid rgba(255,107,53,0.3)",
-        borderRadius: 12, fontSize: 13, color: "#B0C4D8"
-      }}>
-        <strong style={{ color: "#FF6B35" }}>⚠️ Sorumluluk Reddi:</strong> Bu araç yalnızca kendi VLESS sunucunuzun yapılandırmasını doğrulamak içindir.
-        Sunucu bilgileri bu sayfada işlenir ve hiçbir yere gönderilmez. Kendi sunucunuzu kullanın.
-      </div>
-    </main>
+    </PageShell>
   );
 }
