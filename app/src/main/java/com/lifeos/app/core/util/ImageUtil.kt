@@ -17,13 +17,15 @@ object ImageUtil {
      * "data:image/jpeg;base64,..." URL for vision models, or null if the image can't be read.
      * On API 28+ ImageDecoder also applies the EXIF rotation; on API 24-27 the photo may be unrotated.
      */
-    fun toJpegDataUrl(context: Context, uri: Uri, maxSide: Int = 1280, quality: Int = 80): String? = try {
-        val bmp = decode(context, uri, maxSide) ?: return null
-        val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)
-        "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    } catch (e: Exception) {
-        null
+    fun toJpegDataUrl(context: Context, uri: Uri, maxSide: Int = 1280, quality: Int = 80): String? {
+        return try {
+            val bmp = decode(context, uri, maxSide) ?: return null
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)
+            "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun decode(context: Context, uri: Uri, maxSide: Int): Bitmap? {
