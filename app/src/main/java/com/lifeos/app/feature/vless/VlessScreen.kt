@@ -45,7 +45,9 @@ data class VlessUiState(
     val status: VlessStatus = VlessStatus.DISCONNECTED,
     val tunnelOnlyApp: Boolean = true,
     val showUrl: Boolean = false,
-    val testResult: String = ""
+    val testResult: String = "",
+    val usingDefault: Boolean = false,
+    val hasDefault: Boolean = false
 )
 
 @HiltViewModel
@@ -61,10 +63,11 @@ class VlessViewModel @Inject constructor(
     val uiState: StateFlow<VlessUiState> = _uiState.asStateFlow()
 
     init {
+        _uiState.value = _uiState.value.copy(hasDefault = prefs.vlessDefaultUrl.isNotBlank(), usingDefault = prefs.isUsingDefaultVless)
         val savedUrl = prefs.vlessUrl
         if (savedUrl.isNotBlank()) {
             val config = VlessParser.parse(savedUrl)
-            _uiState.value = _uiState.value.copy(urlInput = "••• Kaydedilmiş bağlantı mevcut •••", config = config)
+            _uiState.value = _uiState.value.copy(urlInput = if (prefs.isUsingDefaultVless) "••• Varsayılan (gömülü) bağlantı •••" else "••• Kaydedilmiş bağlantı mevcut •••", config = config)
         }
         val diagPrefs = context.getSharedPreferences(LifeOsVpnService.DIAG_PREFS, Context.MODE_PRIVATE)
         if (diagPrefs.getString(LifeOsVpnService.DIAG_KEY, null) == "xray_start") {
@@ -88,13 +91,16 @@ class VlessViewModel @Inject constructor(
     }
 
     fun onUrlInput(url: String) {
-        _uiState.value = _uiState.value.copy(urlInput = url)
+        // If the user types/pastes over the placeholder, keep only the pasted link.
+        val clean = if (url.startsWith("•••") && url.contains("vless://")) url.substring(url.indexOf("vless://")) else url
+        _uiState.value = _uiState.value.copy(urlInput = clean)
     }
 
     /** Validates and saves the URL. Returns true if the VPN service may be started. */
     fun prepareConnect(): Boolean {
         val typed = _uiState.value.urlInput.trim()
-        val raw = if (typed.startsWith("•••")) prefs.vlessUrl else typed
+        val usingPlaceholder = typed.startsWith("•••") || typed.isEmpty()
+        val raw = if (usingPlaceholder) prefs.vlessUrl else typed
         val config = VlessParser.parse(raw)
         if (config == null) {
             _uiState.value = _uiState.value.copy(
@@ -102,9 +108,21 @@ class VlessViewModel @Inject constructor(
             )
             return false
         }
-        prefs.vlessUrl = raw
-        _uiState.value = _uiState.value.copy(config = config, testResult = "")
+        if (!usingPlaceholder) prefs.vlessUserUrl = raw
+        _uiState.value = _uiState.value.copy(config = config, testResult = "", usingDefault = prefs.isUsingDefaultVless)
         return true
+    }
+
+    /** Drops the user's own link and goes back to the built-in default (if any). */
+    fun resetToDefault() {
+        prefs.vlessUserUrl = ""
+        val d = prefs.vlessDefaultUrl
+        _uiState.value = _uiState.value.copy(
+            urlInput = if (d.isNotBlank()) "••• Varsayılan (gömülü) bağlantı •••" else "",
+            config = VlessParser.parse(d),
+            usingDefault = d.isNotBlank(),
+            testResult = ""
+        )
     }
 
     fun connect() = LifeOsVpnService.start(context)
@@ -216,6 +234,12 @@ fun VlessScreen(
                     Icon(Icons.Default.ContentPaste, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Panodan yapıştır")
+                }
+                if (state.hasDefault && !state.usingDefault) {
+                    TextButton(onClick = { viewModel.resetToDefault() }) { Text("Varsayılana dön") }
+                }
+                if (state.usingDefault) {
+                    Text("Varsayılan (gömülü) bağlantı kullanılıyor. Kendi linkinizi yapıştırarak değiştirebilirsiniz.", style = MaterialTheme.typography.bodySmall)
                 }
             }
 

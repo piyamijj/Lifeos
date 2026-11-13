@@ -59,9 +59,21 @@ class SecurePreferences(private val prefs: SharedPreferences) {
 
     // ─── VLESS ───────────────────────────────────────────────────────────────
 
-    var vlessUrl: String
+    /** Build-time default (CI secret VLESS_DEFAULT_URL / local.properties); empty when unset. */
+    val vlessDefaultUrl: String get() = BuildConfig.VLESS_DEFAULT_URL
+
+    /** The user's own pasted link (encrypted); empty means "use the default". */
+    var vlessUserUrl: String
         get() = prefs.getString(KEY_VLESS_URL, "") ?: ""
         set(value) = prefs.edit().putString(KEY_VLESS_URL, value).apply()
+
+    /** Effective link: the user's own one, else the built-in default. */
+    var vlessUrl: String
+        get() = vlessUserUrl.ifBlank { vlessDefaultUrl }
+        set(value) { vlessUserUrl = value }
+
+    val isUsingDefaultVless: Boolean
+        get() = vlessUserUrl.isBlank() && vlessDefaultUrl.isNotBlank()
 
     var vlessTunnelOnlyApp: Boolean
         get() = prefs.getBoolean(KEY_VLESS_TUNNEL_ONLY, true)

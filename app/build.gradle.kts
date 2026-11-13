@@ -47,6 +47,10 @@ android {
             "String", "AI_DEFAULT_API_KEY",
             buildConfigString(System.getenv("AI_DEFAULT_API_KEY") ?: localProps.getProperty("AI_DEFAULT_API_KEY") ?: "")
         )
+        buildConfigField(
+            "String", "VLESS_DEFAULT_URL",
+            buildConfigString(System.getenv("VLESS_DEFAULT_URL") ?: localProps.getProperty("VLESS_DEFAULT_URL") ?: "")
+        )
     }
 
     signingConfigs {
