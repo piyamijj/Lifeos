@@ -41,3 +41,8 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - YEŞİL: Lint + Unit Test + Debug APK derlemesi, Web build (Next.js). Release işi yalnızca v* tag'inde çalışır (denenmedi; keystore secret'ları gerekir).
 - Bu turda CI'ın yakaladığı ve düzeltilen gerçek hatalar: settings.gradle.kts'te repository yoktu; Compose compiler 1.5.13 -> 1.5.12 (Kotlin 1.9.23); hilt-work/hilt-compiler/lifecycle-service bağımlılıkları eksikti; AiResult.msg -> message; olmayan Icons.MemoryAlt; Material3 opt-in; java.time için desugaring; manifest lint hataları (POST_NOTIFICATIONS, BIND_VPN_SERVICE, WorkManagerInitializer).
 - Hâlâ cihazda denenmedi: PPG nabız, libXray VPN bağlantısı, ProGuard'lı release. Çalışma zamanı POST_NOTIFICATIONS izni istenmiyor (sadece bildirim görünürlüğü etkilenir).
+
+## VLESS bağlanma akışı — ekrana/ayarlara dönme şikayeti (DOĞRULANMADI, cihaz logu yok)
+- Kodda VLESS ekranından başka ekrana navigasyon yok (popBackStack sadece geri okunda). Bu yüzden "döndü" büyük olasılıkla uygulama sürecinin ölmesi (Xray/libXray native çökme) ve MainActivity'nin başlangıç ekranında yeniden açılması. Bu bir çıkarım; logcat ile doğrulanmadı.
+- Önlem: servis başlangıcı artık ana iş parçacığında değil; Throwable yakalanıp ekranda hata olarak gösteriliyor; Xray başlatılmadan önce "xray_start" işareti yazılıyor, süreç çökerse bir sonraki açılışta ekranda "Xray başlatılırken kapandı" mesajı çıkıyor.
+- Gerçek neden için: cihazı USB'ye bağlayıp `adb logcat -b crash` veya `adb logcat | grep -i -E "libXray|xray|FATAL|SIGSEGV"` çıktısı gerekli.
