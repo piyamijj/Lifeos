@@ -56,9 +56,11 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] Konum widget (LocationViewModel + FusedLocation)
 - [x] Ters geocoding
 
-### M5 — Kamera PPG Nabız ✅
+### M5 — Kamera PPG Nabız 🔄
 - [x] HeartRateScreen (CameraX + flash)
-- [x] Kırmızı kanal analizi altyapısı
+- [x] Sinyal normalizasyonu/kalite hesabı (ViewModel)
+- [x] CameraX ImageAnalysis + torch -> ortalama kırmızı kanal -> onFrameData (PpgFrame.kt) — CI derleme+test GEÇTİ; cihazda denenmedi
+- [x] BPM: PpgProcessor (detrend + pik tespiti + medyan aralık) + PpgProcessorTest — DOĞRULANMADI (test çalıştırılamadı)
 - [x] "Tıbbi cihaz değildir" uyarısı
 
 ### M6 — Haber Bandı ✅
@@ -75,10 +77,13 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] Soru çözücü ekranı (SolverScreen)
 - [x] Ayarlardan API key/base URL yapılandırması
 
-### M8 — VLESS Modülü ✅
+### M8 — VLESS Modülü 🔄
 - [x] VlessParser (URL ayrıştırma, tüm parametreler)
 - [x] VlessScreen (bağlantı UI)
-- [x] LifeOsVpnService (VpnService altyapısı)
+- [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
+- [x] XrayConfigBuilder (VLESS -> Xray JSON) + ProxyCore soyutlaması + test — DOĞRULANMADI
+- [x] libXray entegrasyonu yazıldı: LibXrayCore (reflection, API v3), Xray native tun inbound + env xray.tun.fd, protect() ile döngü önleme, VpnService gerçek bağlantı + VPN izin akışı, scripts/fetch-libxray.sh — CI derleme+test GEÇTİ; cihazda denenmedi
+- [x] ci.yml: AAR indirme adımı + web build işi eklendi
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)
 
@@ -86,12 +91,13 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] GitHub Actions: lint + test + debug APK
 - [x] İmzalı release APK (tag ile tetiklenir)
 - [x] Vercel web preview (Next.js)
+- [x] CI: web build işi ci.yml içinde
 - [x] Web'de VLESS yapılandırıcı sayfası
 
 ### M10 — Kalite & Dokümantasyon 🔄
 - [x] Birim testleri: CalculatorEngine, VlessParser
 - [x] LICENSE (MIT)
 - [x] README + mimari dokümantasyon
-- [ ] ProGuard keep kuralları tamamlanacak
-- [ ] Launcher icon (gerçek tasarım)
-- [ ] libXray AAR entegrasyonu (opsiyonel, büyük bağımlılık)
+- [x] ProGuard kuralları gözden geçirildi (Gson alan adları, Room, Hilt, Tink; aşırı geniş okhttp/camera keep kaldırıldı) — DOĞRULANMADI, release build denenmedi
+- [x] Launcher icon: mipmap PNG yer tutucuları (67 bayt) gerçek ikonla değiştirildi (altıgen tasarım, vektör adaptive ikonla aynı); round PNG şimdilik kare ile aynı
+- [x] libXray AAR entegrasyonu (CI.da indirilir; bkz. M8)

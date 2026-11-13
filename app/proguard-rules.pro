@@ -1,71 +1,81 @@
-# Add project specific ProGuard rules here.
+# LifeOS ProGuard/R8 rules.
+# NOTE: not verified by an actual release build (no JDK in the authoring environment).
+# Before tagging a release, run `./gradlew assembleRelease` and smoke-test AI chat,
+# news (RSS), Room screens and settings on a device.
 
-# Retrofit
--keepattributes Signature
--keepattributes *Annotation*
--keep class retrofit2.** { *; }
--keep interface retrofit2.** { *; }
--keepclassmembernames interface * {
+-keepattributes Signature, *Annotation*, EnclosingMethod, InnerClasses, RuntimeVisibleAnnotations
+
+# Retrofit (consumer rules ship with the library; keep only what reflection needs)
+-keepclassmembers,allowshrinking,allowobfuscation interface * {
     @retrofit2.http.* <methods>;
 }
 -dontwarn retrofit2.**
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
 
-# OkHttp
--keep class okhttp3.** { *; }
--keep interface okhttp3.** { *; }
+# OkHttp / Okio (ship their own rules)
 -dontwarn okhttp3.**
 -dontwarn okio.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
 
-# Gson
--keepattributes Signature
--keepattributes EnclosingMethod
--keep class com.google.gson.** { *; }
+# Gson: models are (de)serialized by reflection using their field names (e.g. max_tokens,
+# finish_reason), so those fields must keep their names.
+-keep class com.lifeos.app.feature.ai.data.** { <fields>; }
+-keep class com.lifeos.app.**.model.** { <fields>; }
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
-# Room
+# Room (generated code references these; library also ships rules)
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class *
+-keep @androidx.room.Dao interface *
 -dontwarn androidx.room.paging.**
 
-# Hilt
--keep class dagger.hilt.** { *; }
--keep class javax.inject.** { *; }
--keep class * extends dagger.hilt.android.internal.managers.ApplicationComponentManager
-
-# LifeOS data models
--keep class com.lifeos.app.**.model.** { *; }
--keep class com.lifeos.app.**.data.** { *; }
--keep class com.lifeos.app.**.entity.** { *; }
+# Hilt / Dagger ship consumer rules. Keep Android entry points only.
+-keep @dagger.hilt.android.AndroidEntryPoint class *
+-keep @dagger.hilt.android.HiltAndroidApp class *
 
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
--keep,includedescriptorclasses class com.lifeos.app.**$$serializer { *; }
 -keepclassmembers class com.lifeos.app.** {
     *** Companion;
 }
 -keepclasseswithmembers class com.lifeos.app.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keep,includedescriptorclasses class com.lifeos.app.**$$serializer { *; }
 
-# CameraX
--keep class androidx.camera.** { *; }
+# Jsoup (RSS/HTML parsing)
+-dontwarn org.jspecify.annotations.**
+-dontwarn javax.annotation.**
 
-# Security Crypto
+# Security Crypto / Tink (EncryptedSharedPreferences)
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.concurrent.**
 -keep class androidx.security.crypto.** { *; }
+-keep class com.google.crypto.tink.** { *; }
 
 # WorkManager
--keep class * extends androidx.work.Worker
 -keep class * extends androidx.work.ListenableWorker {
-    public <init>(android.content.Context,androidx.work.WorkerParameters);
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 
-# VLESS / Xray (if native lib)
+# Services declared in the manifest are kept automatically (VpnService, pedometer).
+# VLESS: parser data classes are used by tests/UI only; keep the package until libXray is integrated.
 -keep class com.lifeos.app.feature.vless.** { *; }
--dontwarn com.lifeos.app.feature.vless.**
 
-# Suppress warnings for optional libs
--dontwarn java.lang.instrument.**
--dontwarn sun.misc.**
+# Readable crash traces
+-keepattributes SourceFile, LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# libXray (gomobile) is called through reflection and from native code
+-keep class libXray.** { *; }
+-keep class go.** { *; }
+-dontwarn libXray.**

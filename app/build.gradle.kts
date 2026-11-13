@@ -18,6 +18,11 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // libXray ships 4 ABIs (~50 MB); keep the common ones to limit APK size.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -70,6 +75,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true // java.time on minSdk 24
     }
 
     kotlinOptions {
@@ -82,7 +88,7 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.13"
+        kotlinCompilerExtensionVersion = "1.5.12" // matches Kotlin 1.9.23
     }
 
     packaging {
@@ -93,6 +99,11 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+    // libXray AAR is optional at compile time (used via reflection); fetch with scripts/fetch-libxray.sh
+    if (file("libs/libXray.aar").exists()) {
+        implementation(files("libs/libXray.aar"))
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -108,6 +119,9 @@ dependencies {
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.work)
+    kapt(libs.androidx.hilt.compiler)
+    implementation(libs.lifecycle.service)
 
     // Room
     implementation(libs.room.runtime)

@@ -1,0 +1,41 @@
+# İlerleme Notları
+
+Ortam notu: Çalışma ortamında JDK/Node yok; aşağıdaki hiçbir değişiklik derlenmedi veya test edilmedi. CI sonucu kontrol edilmeli.
+
+## Yapıldı
+- Adım 1 (PPG nabız): PpgProcessor.kt (saf Kotlin BPM hesabı), PpgFrame.kt (YUV -> ortalama kırmızı), HeartRateScreen'de CameraX ImageAnalysis + flaş bağlama, PpgProcessorTest.kt. DOĞRULANMADI.
+- Önceki: VLESS sahte bağlantı kaldırıldı, VpnService koruması, PLAN düzeltmesi.
+
+- Adım 2 (ProGuard): proguard-rules.pro yeniden düzenlendi. DOĞRULANMADI; release build + cihazda AI sohbet/RSS/Room smoke testi gerekli (ilk olası arıza: Gson DTO alan adları).
+
+- Adım 3 (VLESS): XrayConfigBuilder.kt, ProxyCore.kt (NoopProxyCore), XrayConfigBuilderTest. Gerçek entegrasyon YAPILMADI (aşağıda engel). DOĞRULANMADI.
+
+- Adım 4: launcher PNG ikonları (48-192 px) üretildi; CI workflow incelendi; web build işi önerisi docs/ci-web-job.yml (ci.yml değiştirilemedi: push izni "workflows" yok). GitHub Actions sonuçlarına API erişimim yok (403) — CI sonucu elle kontrol edilmeli: https://github.com/piyamijj/Lifeos/actions
+
+## Sıradaki
+- Adım 3: VLESS/libXray; Adım 4: launcher ikonu + CI doğrulaması.
+
+## Bilinen sorunlar / riskler
+- PPG: kırmızı kanal YUV'dan yaklaşık hesaplanıyor (Y + 1.402*V); cihazda gerçek test gerekli, eşikler (0.2) ayarlanabilir.
+- PPG test sentetik sinüs verisiyle; gerçek parmak verisiyle denenmedi.
+
+## VLESS/libXray engeli (Adım 3)
+- Hazır AAR var: https://github.com/XTLS/libXray/releases (libxray-android.zip -> libXray.aar, ~53 MB). Repoya binary commit etmek önerilmez; CI'da indirilip app/libs'e konmalı.
+- libXray API kararlılığı garanti etmiyor ve JDK olmadan çağrı imzalarını derleyerek doğrulayamadım; tahminle kod yazmadım.
+- Xray'in SOCKS inbound'u TUN fd'sini tek başına işlemez: VpnService TUN'unu SOCKS'a bağlayan bir tun2socks katmanı (veya Xray tun inbound ayarı) gerekir.
+- Yapılacak: AAR'ı ekle -> ProxyCore'un libXray uygulamasını yaz (XrayConfigBuilder çıktısını ver) -> LifeOsVpnService'te CORE_AVAILABLE yerine core.isAvailable kullan -> VlessViewModel'i servise bağla -> cihazda dene.
+
+## Adım 3b — libXray entegrasyonu (DOĞRULANMADI)
+Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bundan alındı), Xray TUN dokümanı.
+- tun2socks GEREKMİYOR: Xray'in native `tun` inbound'u var; Android'de fd, config kökündeki `env["xray.tun.fd"]` ile veriliyor (libXray README). Fd'nin string mi sayı mı olacağı belgede net değil; string verildi — çalışmazsa sayıya çevir.
+- Kod: LibXrayCore.kt (reflection: invoke/registerDialerController/setDNS/resetDNS), XrayConfigBuilder(tunFd), LifeOsVpnService (VpnService.Builder + protect + durum StateFlow), VlessScreen/ViewModel (VpnService.prepare izin akışı, gerçek durum, gerçek TCP erişim testi).
+- AAR: scripts/fetch-libxray.sh (v26.11.9, SHA256 sabit) -> app/libs/libXray.aar (gitignore'da). build.gradle AAR varsa ekler; ABI: arm64-v8a, armeabi-v7a, x86_64.
+- Tünel kapsamı: varsayılan "sadece bu uygulama" (addAllowedApplication) — uygulama içi tarayıcı (WebView), AI sohbet ve RSS trafiği tünelden geçer, başka uygulamalara dokunulmaz. Anahtar kapalıysa tüm cihaz trafiği tünele girer. Xray'in kendi soketleri protect() ile VPN dışında tutulur.
+- Riskler: reflection ile Go'dan Java proxy (DialerController) geçirme ilk kez cihazda denenmeli; stopXray payload'sız gönderiliyor; sniffing/DNS ayarları basit; IPv6 rota ekleme başarısız olursa yok sayılıyor; Xray tun inbound'u Android'de fd'yi kapatabilir (dup kullanıldı).
+- Ayrıca düzeltildi: ana dalda çift tanımlı CalculatorEngine/VlessConfig/VlessParser ve `intArray` yazım hatası derlemeyi kırıyordu (gerçek derleme hatası).
+- Bekleyen: ci.yml'e AAR indirme adımı (docs/ci-libxray-step.yml) ve web job (docs/ci-web-job.yml) — workflow izinli token gerekir.
+
+## CI doğrulaması (2026-11-13, audit/fixes @ CI run 43333244713)
+- YEŞİL: Lint + Unit Test + Debug APK derlemesi, Web build (Next.js). Release işi yalnızca v* tag'inde çalışır (denenmedi; keystore secret'ları gerekir).
+- Bu turda CI'ın yakaladığı ve düzeltilen gerçek hatalar: settings.gradle.kts'te repository yoktu; Compose compiler 1.5.13 -> 1.5.12 (Kotlin 1.9.23); hilt-work/hilt-compiler/lifecycle-service bağımlılıkları eksikti; AiResult.msg -> message; olmayan Icons.MemoryAlt; Material3 opt-in; java.time için desugaring; manifest lint hataları (POST_NOTIFICATIONS, BIND_VPN_SERVICE, WorkManagerInitializer).
+- Hâlâ cihazda denenmedi: PPG nabız, libXray VPN bağlantısı, ProGuard'lı release. Çalışma zamanı POST_NOTIFICATIONS izni istenmiyor (sadece bildirim görünürlüğü etkilenir).

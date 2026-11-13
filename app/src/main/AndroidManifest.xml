@@ -24,7 +24,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
 
     <!-- VPN – VLESS (Adım 9) -->
-    <uses-permission android:name="android.permission.BIND_VPN_SERVICE" />
+    <!-- BIND_VPN_SERVICE is declared on the <service> only (system-protected permission) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Titreşim (kalp atışı geri bildirimi) -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -81,7 +82,8 @@
             tools:node="merge">
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"
-                android:value="androidx.startup" />
+                android:value="androidx.startup"
+                tools:node="remove" />
         </provider>
 
     </application>
