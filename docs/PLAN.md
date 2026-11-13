@@ -59,7 +59,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 ### M5 — Kamera PPG Nabız 🔄
 - [x] HeartRateScreen (CameraX + flash)
 - [x] Sinyal normalizasyonu/kalite hesabı (ViewModel)
-- [x] CameraX ImageAnalysis + torch -> ortalama kırmızı kanal -> onFrameData (PpgFrame.kt) — DOĞRULANMADI (derlenmedi/cihazda denenmedi)
+- [x] CameraX ImageAnalysis + torch -> ortalama kırmızı kanal -> onFrameData (PpgFrame.kt) — CI derleme+test GEÇTİ; cihazda denenmedi
 - [x] BPM: PpgProcessor (detrend + pik tespiti + medyan aralık) + PpgProcessorTest — DOĞRULANMADI (test çalıştırılamadı)
 - [x] "Tıbbi cihaz değildir" uyarısı
 
@@ -82,7 +82,7 @@ Tek bir Android uygulaması; özellik kutucuklarından oluşan ana ekran, yerle�
 - [x] VlessScreen (bağlantı UI)
 - [x] LifeOsVpnService iskeleti (çekirdek yokken TUN kurmaz)
 - [x] XrayConfigBuilder (VLESS -> Xray JSON) + ProxyCore soyutlaması + test — DOĞRULANMADI
-- [x] libXray entegrasyonu yazıldı: LibXrayCore (reflection, API v3), Xray native tun inbound + env xray.tun.fd, protect() ile döngü önleme, VpnService gerçek bağlantı + VPN izin akışı, scripts/fetch-libxray.sh — DOĞRULANMADI (derlenmedi, cihazda denenmedi)
+- [x] libXray entegrasyonu yazıldı: LibXrayCore (reflection, API v3), Xray native tun inbound + env xray.tun.fd, protect() ile döngü önleme, VpnService gerçek bağlantı + VPN izin akışı, scripts/fetch-libxray.sh — CI derleme+test GEÇTİ; cihazda denenmedi
 - [x] ci.yml: AAR indirme adımı + web build işi eklendi
 - [x] Şifreli saklama (SecurePreferences)
 - [x] Birim testleri (VlessParserTest)

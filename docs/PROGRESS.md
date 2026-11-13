@@ -34,3 +34,8 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Riskler: reflection ile Go'dan Java proxy (DialerController) geçirme ilk kez cihazda denenmeli; stopXray payload'sız gönderiliyor; sniffing/DNS ayarları basit; IPv6 rota ekleme başarısız olursa yok sayılıyor; Xray tun inbound'u Android'de fd'yi kapatabilir (dup kullanıldı).
 - Ayrıca düzeltildi: ana dalda çift tanımlı CalculatorEngine/VlessConfig/VlessParser ve `intArray` yazım hatası derlemeyi kırıyordu (gerçek derleme hatası).
 - Bekleyen: ci.yml'e AAR indirme adımı (docs/ci-libxray-step.yml) ve web job (docs/ci-web-job.yml) — workflow izinli token gerekir.
+
+## CI doğrulaması (2026-11-13, audit/fixes @ CI run 43333244713)
+- YEŞİL: Lint + Unit Test + Debug APK derlemesi, Web build (Next.js). Release işi yalnızca v* tag'inde çalışır (denenmedi; keystore secret'ları gerekir).
+- Bu turda CI'ın yakaladığı ve düzeltilen gerçek hatalar: settings.gradle.kts'te repository yoktu; Compose compiler 1.5.13 -> 1.5.12 (Kotlin 1.9.23); hilt-work/hilt-compiler/lifecycle-service bağımlılıkları eksikti; AiResult.msg -> message; olmayan Icons.MemoryAlt; Material3 opt-in; java.time için desugaring; manifest lint hataları (POST_NOTIFICATIONS, BIND_VPN_SERVICE, WorkManagerInitializer).
+- Hâlâ cihazda denenmedi: PPG nabız, libXray VPN bağlantısı, ProGuard'lı release. Çalışma zamanı POST_NOTIFICATIONS izni istenmiyor (sadece bildirim görünürlüğü etkilenir).
