@@ -29,6 +29,12 @@ class LifeOsVpnService : VpnService() {
     @Inject
     lateinit var prefs: SecurePreferences
 
+    @Inject
+    lateinit var httpClient: okhttp3.OkHttpClient
+
+    /** Connections opened before the switch stay on the old network, so AI/RSS requests must not reuse them. */
+    private fun dropOldConnections() = runCatching { httpClient.connectionPool.evictAll() }
+
     private var vpnInterface: ParcelFileDescriptor? = null
     private var core: ProxyCore = NoopProxyCore
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -130,6 +136,7 @@ class LifeOsVpnService : VpnService() {
             runCatching { ParcelFileDescriptor.adoptFd(xrayFd).close() }
             return fail(str(R.string.vless_err_start, "${result.exceptionOrNull()?.cause?.message ?: result.exceptionOrNull()?.message}"))
         }
+        dropOldConnections()
         _status.value = VlessStatus.CONNECTED
     }
 
@@ -137,6 +144,7 @@ class LifeOsVpnService : VpnService() {
         runCatching { core.stop() }
         runCatching { vpnInterface?.close() }
         vpnInterface = null
+        dropOldConnections()
         if (!keepStatus) _status.value = VlessStatus.DISCONNECTED
     }
 

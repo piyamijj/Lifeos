@@ -2,6 +2,7 @@ package com.lifeos.app.core.di
 
 import com.lifeos.app.core.data.SecurePreferences
 import com.lifeos.app.feature.ai.data.AiApiService
+import com.lifeos.app.feature.ai.data.ClaudeApiService
 import com.lifeos.app.feature.ai.data.GeminiApiService
 import dagger.Module
 import dagger.Provides
@@ -44,7 +45,8 @@ object NetworkModule {
     fun provideAiRetrofit(okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.openai.com/") // placeholder — overridden at call time
-            .client(okHttpClient)
+            // Answers arrive in one piece, so a slow model can stay silent for longer than the shared 60 s.
+            .client(okHttpClient.newBuilder().readTimeout(180, TimeUnit.SECONDS).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
@@ -57,4 +59,9 @@ object NetworkModule {
     @Singleton
     fun provideGeminiApiService(@Named("ai") retrofit: Retrofit): GeminiApiService =
         retrofit.create(GeminiApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideClaudeApiService(@Named("ai") retrofit: Retrofit): ClaudeApiService =
+        retrofit.create(ClaudeApiService::class.java)
 }

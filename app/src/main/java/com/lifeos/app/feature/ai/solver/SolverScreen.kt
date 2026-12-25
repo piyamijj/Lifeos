@@ -105,13 +105,7 @@ class SolverViewModel @Inject constructor(
                     )
                 }
                 is AiResult.Error -> {
-                    val msg = when (result.message) {
-                        "NO_KEY" -> aiRepo.localizedString(R.string.ai_error_no_key)
-                        "RATE_LIMIT" -> aiRepo.localizedString(R.string.ai_error_rate_limit)
-                        "IMAGE_UNSUPPORTED" -> aiRepo.localizedString(R.string.ai_error_image_unsupported)
-                        else -> result.message
-                    }
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = msg)
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = aiRepo.errorMessage(result))
                 }
             }
         }

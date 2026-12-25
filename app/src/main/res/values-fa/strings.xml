@@ -93,7 +93,7 @@
     <string name="ai_mode_teacher">معلم زبان</string>
     <string name="ai_mode_solver">حل‌کننده سوال</string>
     <string name="ai_error_no_key">کلید API هوش مصنوعی تنظیم نشده. از تنظیمات اضافه کنید.</string>
-    <string name="ai_error_rate_limit">محدودیت درخواست فراتر رفت. کمی بعد دوباره امتحان کنید.</string>
+    <string name="ai_error_rate_limit">به سقف درخواست رسیدید (درخواست‌های زیاد یا سهمیهٔ رایگان). کمی صبر کنید و دوباره امتحان کنید؛ اگر ادامه داشت، شاید سهمیهٔ روزانه تمام شده باشد.</string>
     <string name="ai_error_network">خطای شبکه. اتصال خود را بررسی کنید.</string>
     <string name="ai_error_timeout">زمان پاسخ به پایان رسید.</string>
     <string name="ai_thinking">در حال فکر کردن…</string>
@@ -249,5 +249,22 @@
     <string name="settings_ai_provider_gemini">Google Gemini</string>
     <string name="settings_ai_preset_gemini">الگوی Gemini</string>
     <string name="settings_ai_preset_gemini_openai">الگوی Gemini (سازگار با OpenAI)</string>
-    <string name="settings_ai_provider_hint">هر کاربر کلید API خودش را وارد می‌کند (کلید Gemini را از Google AI Studio بگیرید). کلید پیش‌فرض اختیاری است؛ بهتر است پروفایل خودتان را اضافه کنید.</string>
+    <string name="settings_ai_provider_hint">هر کاربر کلید API خودش را وارد می‌کند. کلید Gemini را از Google AI Studio و کلید Claude را از Claude Console (platform.claude.com) بگیرید؛ استفاده از API کلود پولی است. مدل‌های دیگر Claude: claude-sonnet-5-6 و claude-opus-5-6. اگر آدرس API را عوض می‌کنید، کلید همان آدرس را هم وارد کنید.</string>
+    <string name="ai_error_invalid_key">کلید API نامعتبر یا غیرفعال است. کلید را در تنظیمات بررسی کنید.</string>
+    <string name="ai_error_no_permission">این کلید به مدل یا سرویس انتخاب‌شده دسترسی ندارد. شاید این سرویس در کشور شما مسدود باشد؛ اتصال VLESS را روشن کنید و دوباره امتحان کنید.</string>
+    <string name="ai_error_quota">سهمیه یا موجودی شما تمام شده است. منتظر تمدید سهمیه بمانید یا در تنظیمات کلید دیگری وارد کنید.</string>
+    <string name="ai_error_model_not_found">مدل انتخاب‌شده پیدا نشد یا حذف شده است. نام مدل را در تنظیمات تغییر دهید.</string>
+    <string name="ai_error_bad_address">آدرس API درست به نظر نمی‌رسد. آدرس API و نوع ارائه‌دهنده را در تنظیمات بررسی کنید.</string>
+    <string name="ai_error_server">سرور هوش مصنوعی اکنون پاسخ نمی‌دهد. کمی بعد دوباره امتحان کنید.</string>
+    <string name="ai_error_empty">مدل پاسخ خالی داد. دوباره امتحان کنید یا سؤال را کوتاه‌تر کنید.</string>
+    <string name="ai_error_refused">مدل از پاسخ به این درخواست خودداری کرد. سؤال را به شکل دیگری بپرسید.</string>
+    <string name="ai_error_detail">پیام سرور: %1$s</string>
+    <string name="settings_ai_provider_claude">Anthropic Claude</string>
+    <string name="settings_ai_preset_claude">الگوی Claude</string>
+    <string name="ai_error_too_long">پیام یا گفتگو برای این مدل بیش از حد طولانی است. آن را کوتاه کنید یا گفتگوی جدیدی شروع کنید.</string>
+    <string name="ai_error_retry_seconds">حدود %1$d ثانیهٔ دیگر دوباره امتحان کنید.</string>
+    <string name="ai_error_retry_minutes">حدود %1$d دقیقهٔ دیگر دوباره امتحان کنید.</string>
+    <string name="ai_plain_text_prompt">پاسخ را به صورت متن ساده بنویس. از Markdown (**، #) و LaTeX ($، \\frac، \\sqrt، \\boxed) استفاده نکن. ریاضی را به شکل خوانا مانند x²، √5، (a+b)/2 و 3 × 4 بنویس.</string>
+    <string name="ai_short_answer_prompt">پاسخ را کوتاه نگه دار: حداکثر ۲۰۰ کلمه و فقط یک روش حل. مقدمه و تکرار را حذف کن و نتیجه را حتماً بنویس.</string>
+    <string name="ai_answer_truncated">(پاسخ به سقف طول رسید و قطع شد. بنویسید «ادامه بده» یا سؤال را تقسیم کنید.)</string>
 </resources>

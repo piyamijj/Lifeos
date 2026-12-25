@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.lifeos.app.core.data.AiProfile
+import com.lifeos.app.core.data.AiProfiles
 import com.lifeos.app.core.data.AiProvider
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,7 +29,7 @@ import androidx.navigation.NavController
 import com.lifeos.app.BuildConfig
 import com.lifeos.app.R
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     navController: NavController,
@@ -141,7 +142,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.settings_ai_provider), style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = aiProvider == AiProvider.OPENAI,
                         onClick = { aiProvider = AiProvider.OPENAI },
@@ -152,8 +153,21 @@ fun SettingsScreen(
                         onClick = { aiProvider = AiProvider.GEMINI },
                         label = { Text(stringResource(R.string.settings_ai_provider_gemini)) }
                     )
+                    FilterChip(
+                        selected = aiProvider == AiProvider.ANTHROPIC,
+                        onClick = { aiProvider = AiProvider.ANTHROPIC },
+                        label = { Text(stringResource(R.string.settings_ai_provider_claude)) }
+                    )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AssistChip(
+                        onClick = {
+                            aiProvider = AiProvider.ANTHROPIC
+                            aiBaseUrl = AiProvider.ANTHROPIC_BASE_URL
+                            aiModel = AiProvider.ANTHROPIC_DEFAULT_MODEL
+                        },
+                        label = { Text(stringResource(R.string.settings_ai_preset_claude)) }
+                    )
                     AssistChip(
                         onClick = {
                             aiProvider = AiProvider.GEMINI
@@ -197,7 +211,7 @@ fun SettingsScreen(
                     placeholder = {
                         Text(
                             stringResource(
-                                if (state.aiHasKey) R.string.settings_ai_key_saved else R.string.settings_ai_key_hint
+                                if (state.aiHasKey && AiProfiles.sameHost(state.aiBaseUrl, aiBaseUrl)) R.string.settings_ai_key_saved else R.string.settings_ai_key_hint
                             )
                         )
                     },

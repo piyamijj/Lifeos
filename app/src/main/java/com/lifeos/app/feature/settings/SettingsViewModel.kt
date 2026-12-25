@@ -116,8 +116,8 @@ class SettingsViewModel @Inject constructor(
             },
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
-            // For a new profile cloned from the default, blank key keeps the default key.
-            apiKey = apiKey.trim().ifBlank { if (activeId == AiProfile.DEFAULT_ID) base.apiKey else "" },
+            // Blank keeps the current key, but only while the address stays on the same host.
+            apiKey = AiProfiles.keepKey(apiKey, base, baseUrl.trim().ifBlank { base.baseUrl }),
             provider = AiProvider.normalize(provider)
         )
         prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)
@@ -133,7 +133,7 @@ class SettingsViewModel @Inject constructor(
             name = name.trim().ifBlank { str(R.string.ai_profile_numbered_name, prefs.aiProfiles.size + 1) },
             baseUrl = baseUrl.trim().ifBlank { base.baseUrl },
             model = model.trim().ifBlank { base.model },
-            apiKey = apiKey.trim().ifBlank { base.apiKey },
+            apiKey = AiProfiles.keepKey(apiKey, base, baseUrl.trim().ifBlank { base.baseUrl }),
             provider = AiProvider.normalize(provider)
         )
         prefs.aiProfiles = AiProfiles.upsert(prefs.aiProfiles, profile)

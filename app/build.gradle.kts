@@ -14,6 +14,12 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+/** Build input: environment variable first, then local.properties, then [fallback]. Blank counts as unset. */
+fun buildInput(name: String, fallback: String = ""): String =
+    System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: localProps.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: fallback
+
 fun buildConfigString(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
@@ -41,18 +47,19 @@ android {
         buildConfigField("String", "DEFAULT_NEWS_RSS_TR", "\"https://www.hurriyet.com.tr/rss/gundem\"")
         buildConfigField("String", "DEFAULT_NEWS_RSS_FA", "\"https://www.radiofarda.com/api/zrxmgynbei\"")
 
-        // AI defaults. The key is injected at build time from the AI_DEFAULT_API_KEY env var
-        // (GitHub Actions secret) or local.properties; it is never written to the repo. Empty if unset.
-        buildConfigField("String", "AI_DEFAULT_BASE_URL", "\"https://top-tools-ai.com/api/v1\"")
-        buildConfigField("String", "AI_DEFAULT_MODEL", "\"Top-Tools-Ai-Basic\"")
-        buildConfigField(
-            "String", "AI_DEFAULT_API_KEY",
-            buildConfigString(System.getenv("AI_DEFAULT_API_KEY") ?: localProps.getProperty("AI_DEFAULT_API_KEY") ?: "")
-        )
-        buildConfigField(
-            "String", "VLESS_DEFAULT_URL",
-            buildConfigString(System.getenv("VLESS_DEFAULT_URL") ?: localProps.getProperty("VLESS_DEFAULT_URL") ?: "")
-        )
+        // Default AI provider. Every value can be changed without touching code, through environment
+        // variables or local.properties (see docs/PROGRESS.md). AI_DEFAULT_PROVIDER: openai | gemini | anthropic.
+        // The key is never written to the repo; empty if unset.
+        buildConfigField("String", "AI_DEFAULT_PROVIDER", buildConfigString(buildInput("AI_DEFAULT_PROVIDER", "openai")))
+        buildConfigField("String", "AI_DEFAULT_BASE_URL", buildConfigString(buildInput("AI_DEFAULT_BASE_URL", "https://api.groq.com/openai/v1")))
+        buildConfigField("String", "AI_DEFAULT_MODEL", buildConfigString(buildInput("AI_DEFAULT_MODEL", "qwen/qwen3.8-27b")))
+        // Answer limit of the default profile (OpenAI-compatible only). Groq's free tier allows 1000 output tokens per minute.
+        buildConfigField("int", "AI_DEFAULT_MAX_TOKENS", "${buildInput("AI_DEFAULT_MAX_TOKENS", "900").toInt()}")
+        buildConfigField("String", "AI_DEFAULT_API_KEY", buildConfigString(buildInput("AI_DEFAULT_API_KEY")))
+        buildConfigField("String", "VLESS_DEFAULT_URL", buildConfigString(buildInput("VLESS_DEFAULT_URL")))
+        // SHA-256 (hex, comma separated) of retired default links: an install that has one of them saved
+        // as "own link" moves to the new default. Optional.
+        buildConfigField("String", "VLESS_RETIRED_SHA256", buildConfigString(buildInput("VLESS_RETIRED_SHA256")))
     }
 
     signingConfigs {
@@ -199,6 +206,7 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

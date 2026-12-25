@@ -12,13 +12,14 @@ class SecurePreferences(private val prefs: SharedPreferences) {
 
     // ─── AI Settings ─────────────────────────────────────────────────────────
 
-    /** Built-in default; the key comes from BuildConfig (CI secret AI_DEFAULT_API_KEY / local.properties), empty if unset. */
+    /** Built-in default, read from BuildConfig (CI secrets AI_DEFAULT_* / local.properties) and never saved, so an update replaces it. */
     val defaultAiProfile: AiProfile = AiProfile(
         id = AiProfile.DEFAULT_ID,
         name = "Varsayılan",
         baseUrl = BuildConfig.AI_DEFAULT_BASE_URL,
         model = BuildConfig.AI_DEFAULT_MODEL,
-        apiKey = BuildConfig.AI_DEFAULT_API_KEY
+        apiKey = BuildConfig.AI_DEFAULT_API_KEY,
+        provider = AiProvider.normalize(BuildConfig.AI_DEFAULT_PROVIDER)
     )
 
     /** User-saved profiles (encrypted). Migrates the legacy single-key setting once. */
@@ -67,6 +68,20 @@ class SecurePreferences(private val prefs: SharedPreferences) {
     var vlessUserUrl: String
         get() = prefs.getString(KEY_VLESS_URL, "") ?: ""
         set(value) = prefs.edit().putString(KEY_VLESS_URL, value).apply()
+
+    init {
+        // After an update: a saved copy of an earlier default gives way to the new default; a real own link stays.
+        val d = VlessDefaults.reconcile(
+            userUrl = vlessUserUrl,
+            newDefault = vlessDefaultUrl,
+            lastDefaultHash = prefs.getString(KEY_VLESS_LAST_DEFAULT, "").orEmpty(),
+            retiredHashes = BuildConfig.VLESS_RETIRED_SHA256
+        )
+        if (d.userUrl != vlessUserUrl) vlessUserUrl = d.userUrl
+        if (d.defaultHash != prefs.getString(KEY_VLESS_LAST_DEFAULT, "").orEmpty()) {
+            prefs.edit().putString(KEY_VLESS_LAST_DEFAULT, d.defaultHash).apply()
+        }
+    }
 
     /** Effective link: the user's own one, else the built-in default. */
     var vlessUrl: String
@@ -124,6 +139,7 @@ class SecurePreferences(private val prefs: SharedPreferences) {
         private const val KEY_AI_PROFILES = "ai_profiles_json"
         private const val KEY_AI_ACTIVE = "ai_active_profile"
         private const val KEY_VLESS_URL = "vless_url"
+        private const val KEY_VLESS_LAST_DEFAULT = "vless_last_default_sha256"
         private const val KEY_CHILD_SAFETY = "child_safety_mode"
         private const val KEY_VLESS_TUNNEL_ONLY = "vless_tunnel_only"
         private const val KEY_LANGUAGE = "app_language"

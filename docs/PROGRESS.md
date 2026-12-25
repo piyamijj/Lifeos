@@ -82,3 +82,29 @@ Kaynaklar: libXray README (API v3) ve v26.11.9 libXray-sources.jar (imzalar bund
 - Ayarlar'da tür seçimi + iki şablon (Gemini, Gemini OpenAI-uyumlu; model gemini-flash-latest — referans repodaki kullanım, geçerliliği doğrulanmadı).
 - Her öğrenci kendi anahtarını girer; gömülü varsayılan anahtar isteğe bağlı.
 - Birim testli: mapper (GeminiMapper). Gerçek Gemini çağrısı hiç denenmedi (anahtar yok).
+
+## Claude sağlayıcısı, hata nedenleri, değiştirilebilir varsayılanlar (2026-12-25; cihazda DENENMEDİ)
+- Üçüncü sağlayıcı türü `anthropic`: POST {base}/messages, `x-api-key`, `anthropic-version: 2026-10-21`, üst düzey `system`, `max_tokens` 8000 (düşünme payı dahil), görsel base64 `image` bloğu. Model adları resmi modeller sayfasından: claude-haiku-5-5 (şablon), claude-sonnet-5-6, claude-opus-5-6. Gerçek anahtarla cevap alma denenmedi.
+- Tüm AI yolları (sohbet, öğretmen, soru çözücü, hesap makinesi > fotoğraf) AiRepository.sendMessage üzerinden gider. Hata türleri: AiErrors.kt.
+- Kayıtlı anahtar yalnızca aynı sunucuda (host) korunur; adres başka şirkete çevrilirse yeni anahtar istenir.
+
+### Varsayılanları değiştirme (kod değişmez)
+Ortam değişkeni ya da local.properties ile verilir. CI şu an yalnızca AI_DEFAULT_API_KEY ve VLESS_DEFAULT_URL secret'larını derlemeye aktarıyor; diğerlerini CI'dan vermek için ci.yml'deki env bloklarına aynı biçimde satır eklenmeli.
+
+| Ad | Boşsa |
+|---|---|
+| AI_DEFAULT_PROVIDER (openai / gemini / anthropic) | openai |
+| AI_DEFAULT_BASE_URL | https://api.groq.com/openai/v1 |
+| AI_DEFAULT_MODEL | qwen/qwen3.8-27b |
+| AI_DEFAULT_API_KEY | anahtar yok, uygulama anahtar ister |
+| AI_DEFAULT_MAX_TOKENS | 900 |
+| VLESS_DEFAULT_URL | varsayılan bağlantı yok |
+| VLESS_RETIRED_SHA256 | isteğe bağlı: eski varsayılan linklerin SHA-256 özeti, virgülle |
+
+Örnek: OpenRouter için https://openrouter.ai/api/v1 ve google/gemma-4-31b-it:free. AI_DEFAULT_API_KEY her zaman AI_DEFAULT_BASE_URL'deki şirkete ait olmalı.
+
+### Groq ücretsiz sınırları (2026-12-25 ölçümü)
+100 istek/gün (yaklaşık 14,4 dakikada bir istek geri dolar), dakikada 8000 token, girişte dakikada 7000, çıkışta dakikada 1000 token (max_tokens=2000 ile fotoğraflı istek 413 ile reddediliyor). Bu yüzden varsayılan profilde geçmiş 4000 karakterle sınırlı (ChatHistory.kt), görsel en çok 1024 px, 429'da retry-after süresi gösterilir. Yanıtlar PlainText.kt ile düz metne çevrilir (LaTeX/Markdown).
+
+### Varsayılan VLESS linki değişince
+Varsayılan link cihaza kaydedilmez, BuildConfig'ten okunur; güncelleme yeni linki kendiliğinden getirir. Kullanıcının kayıtlı linki yalnızca önceki, emekli ya da güncel varsayılanla aynıysa silinir (VlessDefaults.kt), kendi linki korunur.

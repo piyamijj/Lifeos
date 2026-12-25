@@ -84,13 +84,9 @@ class AiChatViewModel @Inject constructor(
             )
             _uiState.value = _uiState.value.copy(isLoading = false)
             if (result is AiResult.Error) {
-                val errorKey = when {
-                    result.message == "NO_KEY" -> "NO_KEY"
-                    result.isRateLimit -> "RATE_LIMIT"
-                    else -> result.message
-                }
-                _uiState.value = _uiState.value.copy(error = errorKey)
-                _events.emit(AiChatEvent.Error(errorKey))
+                val msg = repo.errorMessage(result)
+                _uiState.value = _uiState.value.copy(error = msg)
+                _events.emit(AiChatEvent.Error(msg))
             }
         }
     }

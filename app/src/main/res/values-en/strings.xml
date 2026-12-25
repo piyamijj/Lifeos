@@ -93,7 +93,7 @@
     <string name="ai_mode_teacher">Language teacher</string>
     <string name="ai_mode_solver">Question solver</string>
     <string name="ai_error_no_key">No AI API key is set. Add one in Settings.</string>
-    <string name="ai_error_rate_limit">Rate limit exceeded. Try again shortly.</string>
+    <string name="ai_error_rate_limit">Request limit reached (too many requests or the free quota). Wait a little and try again; if it continues, the daily quota may be used up.</string>
     <string name="ai_error_network">Network error. Check your connection.</string>
     <string name="ai_error_timeout">Timed out. The response took too long.</string>
     <string name="ai_thinking">Thinking…</string>
@@ -251,5 +251,22 @@
     <string name="settings_ai_provider_gemini">Google Gemini</string>
     <string name="settings_ai_preset_gemini">Gemini preset</string>
     <string name="settings_ai_preset_gemini_openai">Gemini (OpenAI-compatible) preset</string>
-    <string name="settings_ai_provider_hint">Each user enters their own API key (get a Gemini key from Google AI Studio). The default key is optional; adding your own profile is recommended.</string>
+    <string name="settings_ai_provider_hint">Each user enters their own API key. Get a Gemini key from Google AI Studio and a Claude key from the Claude Console (platform.claude.com); Claude API use is paid. Other Claude models: claude-sonnet-5-6, claude-opus-5-6. If you change the API address, also enter the key for that address.</string>
+    <string name="ai_error_invalid_key">The API key is invalid or inactive. Check the key in Settings.</string>
+    <string name="ai_error_no_permission">This key has no access to the selected model or service. The service may also be blocked in your country; turn on the VLESS connection and try again.</string>
+    <string name="ai_error_quota">Your usage quota or balance is used up. Wait for the quota to renew or use another key in Settings.</string>
+    <string name="ai_error_model_not_found">The selected model was not found or has been retired. Change the model name in Settings.</string>
+    <string name="ai_error_bad_address">The API address looks wrong. Check the API address and provider type in Settings.</string>
+    <string name="ai_error_server">The AI server cannot respond right now. Try again shortly.</string>
+    <string name="ai_error_empty">The model returned an empty answer. Try again or shorten the question.</string>
+    <string name="ai_error_refused">The model declined to answer this request. Try asking differently.</string>
+    <string name="ai_error_detail">Server message: %1$s</string>
+    <string name="settings_ai_provider_claude">Anthropic Claude</string>
+    <string name="settings_ai_preset_claude">Claude preset</string>
+    <string name="ai_error_too_long">The message or chat is too long for this model. Shorten it or start a new chat.</string>
+    <string name="ai_error_retry_seconds">Try again in about %1$d seconds.</string>
+    <string name="ai_error_retry_minutes">Try again in about %1$d minutes.</string>
+    <string name="ai_plain_text_prompt">Write your answer as plain text. Do not use Markdown (**, #) or LaTeX ($, \\frac, \\sqrt, \\boxed). Write maths in a readable form such as x², √5, (a+b)/2, 3 × 4.</string>
+    <string name="ai_short_answer_prompt">Keep the answer short: at most 200 words and a single solution method. Skip introductions and repetition, and always state the result.</string>
+    <string name="ai_answer_truncated">(The answer was cut at the length limit. Write “continue” or split the question.)</string>
 </resources>

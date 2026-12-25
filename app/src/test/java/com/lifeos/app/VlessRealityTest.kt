@@ -54,4 +54,19 @@ class VlessRealityTest {
         assertEquals("/fakepath123", r["spiderX"].asString)
         assertEquals("FAKEPUBLICKEYfakepublickeyFAKEPUBLICKEY0000000", r["publicKey"].asString)
     }
+
+    /** Field order and empty headerType as exported by common panels. */
+    @Test fun emptyHeaderTypeAndMissingSpxAreHandled() {
+        val link = "vless://00000000-1111-2222-3333-444444444444@203.0.113.7:443?security=reality&encryption=none" +
+            "&pbk=FAKEPUB&headerType=&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=www.example.com&sid=abcd1234#x"
+        val c = VlessParser.parse(link)!!
+        assertEquals("tcp", c.type)
+        assertEquals("xtls-rprx-vision", c.flow)
+        assertEquals("www.example.com", c.sni)
+        val ss = JsonParser.parseString(XrayConfigBuilder.build(c)).asJsonObject
+            .getAsJsonArray("outbounds")[0].asJsonObject.getAsJsonObject("streamSettings")
+        assertTrue(!ss.has("tcpSettings"))
+        assertTrue(!ss.getAsJsonObject("realitySettings").has("spiderX"))
+        assertEquals("abcd1234", ss.getAsJsonObject("realitySettings")["shortId"].asString)
+    }
 }

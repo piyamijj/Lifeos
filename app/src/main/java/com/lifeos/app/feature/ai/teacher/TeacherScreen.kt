@@ -80,7 +80,7 @@ class TeacherViewModel @Inject constructor(
                     recordProgress()
                 }
                 is com.lifeos.app.feature.ai.chat.data.AiResult.Error -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = aiRepo.errorMessage(result))
                 }
             }
         }

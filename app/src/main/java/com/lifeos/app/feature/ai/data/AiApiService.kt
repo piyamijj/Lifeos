@@ -90,7 +90,7 @@ data class GeminiRequest(
 
 data class GeminiCandidate(val content: GeminiContent?, val finishReason: String?)
 
-data class GeminiResponse(val candidates: List<GeminiCandidate>?, val error: AiError?)
+data class GeminiResponse(val candidates: List<GeminiCandidate>?)
 
 interface GeminiApiService {
     @POST
@@ -99,4 +99,36 @@ interface GeminiApiService {
         @Header("x-goog-api-key") apiKey: String,
         @Body request: GeminiRequest
     ): Response<GeminiResponse>
+}
+
+// ─── Anthropic Claude (native Messages API) ──────────────────────────────────
+
+data class ClaudeImageSource(val type: String = "base64", val media_type: String, val data: String)
+
+data class ClaudeBlock(val type: String, val text: String? = null, val source: ClaudeImageSource? = null)
+
+data class ClaudeMessage(val role: String, val content: List<ClaudeBlock>)
+
+/** [max_tokens] also covers the model's thinking, which is always on for current models, so it is not small. */
+data class ClaudeRequest(
+    val model: String,
+    val messages: List<ClaudeMessage>,
+    val system: String? = null,
+    val max_tokens: Int = 8000
+)
+
+data class ClaudeResponse(val content: List<ClaudeBlock>?, val stop_reason: String?)
+
+interface ClaudeApiService {
+    @POST
+    suspend fun messages(
+        @Url url: String,
+        @Header("x-api-key") apiKey: String,
+        @Header("anthropic-version") version: String,
+        @Body request: ClaudeRequest
+    ): Response<ClaudeResponse>
+
+    companion object {
+        const val VERSION = "2026-10-21"
+    }
 }

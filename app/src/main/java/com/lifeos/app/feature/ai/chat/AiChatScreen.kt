@@ -144,12 +144,7 @@ fun AiChatScreen(
                 .padding(padding)
         ) {
             // Error banner
-            state.error?.let { err ->
-                val msg = when (err) {
-                    "NO_KEY" -> stringResource(R.string.ai_error_no_key)
-                    "RATE_LIMIT" -> stringResource(R.string.ai_error_rate_limit)
-                    else -> stringResource(R.string.ai_error_network)
-                }
+            state.error?.let { msg ->
                 Surface(color = MaterialTheme.colorScheme.errorContainer) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(8.dp),

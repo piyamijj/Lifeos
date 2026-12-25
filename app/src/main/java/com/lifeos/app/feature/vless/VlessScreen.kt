@@ -109,7 +109,8 @@ class VlessViewModel @Inject constructor(
             )
             return false
         }
-        if (!usingPlaceholder) prefs.vlessUserUrl = raw
+        // Pasting the built-in link again means "use the default", so later default changes still apply.
+        if (!usingPlaceholder) prefs.vlessUserUrl = if (raw == prefs.vlessDefaultUrl.trim()) "" else raw
         _uiState.value = _uiState.value.copy(config = config, testResult = "", usingDefault = prefs.isUsingDefaultVless)
         return true
     }

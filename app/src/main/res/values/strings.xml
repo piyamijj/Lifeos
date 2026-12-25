@@ -93,7 +93,7 @@
     <string name="ai_mode_teacher">Dil Öğretmeni</string>
     <string name="ai_mode_solver">Soru Çözücü</string>
     <string name="ai_error_no_key">AI API anahtarı ayarlanmamış. Ayarlar\'dan ekleyin.</string>
-    <string name="ai_error_rate_limit">İstek limiti aşıldı. Kısa süre sonra tekrar deneyin.</string>
+    <string name="ai_error_rate_limit">İstek sınırına takıldı (çok sık istek veya ücretsiz kota). Biraz bekleyip tekrar deneyin; sürerse günlük kota bitmiş olabilir.</string>
     <string name="ai_error_network">Ağ hatası. Bağlantınızı kontrol edin.</string>
     <string name="ai_error_timeout">Zaman aşımı. Yanıt çok uzun sürdü.</string>
     <string name="ai_thinking">Düşünüyor…</string>
@@ -249,5 +249,22 @@
     <string name="settings_ai_provider_gemini">Google Gemini</string>
     <string name="settings_ai_preset_gemini">Gemini şablonu</string>
     <string name="settings_ai_preset_gemini_openai">Gemini (OpenAI uyumlu) şablonu</string>
-    <string name="settings_ai_provider_hint">Her kullanıcı kendi API anahtarını girer (Gemini anahtarı Google AI Studio\'dan alınır). Varsayılan anahtar isteğe bağlıdır; kendi profilinizi eklemeniz önerilir.</string>
+    <string name="settings_ai_provider_hint">Her kullanıcı kendi API anahtarını girer. Gemini anahtarı Google AI Studio\'dan, Claude anahtarı Claude Console\'dan (platform.claude.com) alınır; Claude API kullanımı ücretlidir. Diğer Claude modelleri: claude-sonnet-5-6, claude-opus-5-6. API adresini değiştirirseniz o adrese ait anahtarı da girin.</string>
+    <string name="ai_error_invalid_key">API anahtarı geçersiz veya etkin değil. Ayarlar\'dan anahtarı kontrol edin.</string>
+    <string name="ai_error_no_permission">Bu anahtarın seçili modele veya hizmete erişim izni yok. Hizmet bulunduğunuz ülkede kapalı da olabilir; VLESS bağlantısını açıp tekrar deneyin.</string>
+    <string name="ai_error_quota">Kullanım kotanız ya da bakiyeniz bitti. Kotanın yenilenmesini bekleyin veya Ayarlar\'dan başka bir anahtar kullanın.</string>
+    <string name="ai_error_model_not_found">Seçili model bulunamadı veya kaldırılmış. Ayarlar\'dan model adını değiştirin.</string>
+    <string name="ai_error_bad_address">API adresi yanlış görünüyor. Ayarlar\'dan API adresini ve sağlayıcı türünü kontrol edin.</string>
+    <string name="ai_error_server">Yapay zeka sunucusu şu anda yanıt veremiyor. Biraz sonra tekrar deneyin.</string>
+    <string name="ai_error_empty">Model boş yanıt verdi. Tekrar deneyin veya soruyu kısaltın.</string>
+    <string name="ai_error_refused">Model bu isteği yanıtlamayı reddetti. Soruyu farklı biçimde sorun.</string>
+    <string name="ai_error_detail">Sunucu mesajı: %1$s</string>
+    <string name="settings_ai_provider_claude">Anthropic Claude</string>
+    <string name="settings_ai_preset_claude">Claude şablonu</string>
+    <string name="ai_error_too_long">Mesaj veya sohbet bu model için çok uzun. Mesajı kısaltın ya da yeni sohbet açın.</string>
+    <string name="ai_error_retry_seconds">Yaklaşık %1$d saniye sonra tekrar deneyin.</string>
+    <string name="ai_error_retry_minutes">Yaklaşık %1$d dakika sonra tekrar deneyin.</string>
+    <string name="ai_plain_text_prompt">Yanıtını düz metin olarak yaz. Markdown (**, #) ve LaTeX ($, \\frac, \\sqrt, \\boxed) kullanma. Matematiği x², √5, (a+b)/2, 3 × 4 gibi okunur biçimde yaz.</string>
+    <string name="ai_short_answer_prompt">Yanıtı kısa tut: en çok 200 kelime, tek bir çözüm yolu. Girişi ve tekrarları atla, sonucu mutlaka yaz.</string>
+    <string name="ai_answer_truncated">(Yanıt uzunluk sınırında kesildi. Devamı için “devam et” yazın veya soruyu bölün.)</string>
 </resources>
